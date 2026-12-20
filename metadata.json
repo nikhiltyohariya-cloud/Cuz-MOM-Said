@@ -1,0 +1,6 @@
+{
+  "name": "BOARDS 2027: COMMAND CENTER",
+  "description": "Dark-theme CBSE Class 12 Humanities & Physical Education 2027 Board Exam Command Center with offline IndexedDB PDF/audio vault, zero-conflict planner, animated 2D explainers, mind maps, SM-2 flashcards, PYQ solver, and focus timer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

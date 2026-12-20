@@ -1,0 +1,322 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: dark;
+  --cc-bg: #0A0B0F;
+  --cc-surface: #12141C;
+  --cc-elevated: #191C27;
+  --cc-hover: #212533;
+  --cc-border: rgba(255, 255, 255, 0.08);
+  --cc-border-strong: rgba(255, 255, 255, 0.16);
+  --cc-text: #F4F5F7;
+  --cc-muted: #9BA1B0;
+  --cc-gold: #D4AF37;
+  --cc-crimson: #9B1C31;
+  --cc-emerald: #10B981;
+  --cc-amber: #F59E0B;
+  --cc-rose: #F43F5E;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--cc-bg);
+  color: var(--cc-text);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -15%, rgba(212, 175, 55, 0.07), transparent 65%),
+    radial-gradient(ellipse 50% 40% at 100% 0%, rgba(155, 28, 49, 0.06), transparent 60%);
+  background-attachment: fixed;
+}
+
+.font-mono-data {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-card {
+  background-color: var(--cc-surface);
+  border: 1px solid var(--cc-border);
+}
+
+.cc-card-elevated {
+  background-color: var(--cc-elevated);
+  border: 1px solid var(--cc-border);
+}
+
+/* 3D Flashcard Flip Mechanics */
+.flashcard-perspective {
+  perspective: 1200px;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  min-height: 300px;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flashcard-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+
+/* Compositor-only motion */
+@keyframes sceneEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.anim-scene-enter {
+  animation: sceneEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-dash-flow {
+  animation: dashFlow 1.8s linear infinite;
+}
+
+/* Restored ChronoCanvas Studio 2D Explainer styles & animations */
+.font-serif-display {
+  font-family: 'Playfair Display', Georgia, Cambria, serif;
+}
+
+.font-mono-archival {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.archival-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.archival-scroll::-webkit-scrollbar-track {
+  background: rgba(44, 34, 30, 0.04);
+}
+.archival-scroll::-webkit-scrollbar-thumb {
+  background: rgba(44, 34, 30, 0.22);
+  border-radius: 9999px;
+}
+.archival-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(181, 82, 57, 0.55);
+}
+
+@keyframes routeFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+@keyframes drainFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes kilnGlow {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+@keyframes sealSway {
+  0%, 100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes waveBar1 {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+@keyframes waveBar2 {
+  0%, 100% { transform: scaleY(0.95); }
+  50% { transform: scaleY(0.3); }
+}
+@keyframes waveBar3 {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(0.95); }
+}
+@keyframes waveBar4 {
+  0%, 100% { transform: scaleY(0.8); }
+  50% { transform: scaleY(0.35); }
+}
+
+.anim-route-flow {
+  animation: routeFlow 1.6s linear infinite;
+}
+
+.anim-drain-flow {
+  animation: drainFlow 1.2s linear infinite;
+}
+
+.anim-float-gentle {
+  animation: floatGentle 3.4s ease-in-out infinite;
+}
+
+.anim-kiln-glow {
+  animation: kilnGlow 2.2s ease-in-out infinite;
+}
+
+.anim-pulse-ring {
+  animation: pulseRing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.anim-seal-sway {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: sealSway 3.6s ease-in-out infinite;
+}
+
+.anim-wave-1 {
+  transform-origin: bottom;
+  animation: waveBar1 0.85s ease-in-out infinite;
+}
+.anim-wave-2 {
+  transform-origin: bottom;
+  animation: waveBar2 0.72s ease-in-out infinite;
+}
+.anim-wave-3 {
+  transform-origin: bottom;
+  animation: waveBar3 0.9s ease-in-out infinite;
+}
+.anim-wave-4 {
+  transform-origin: bottom;
+  animation: waveBar4 0.78s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-scene-enter,
+  .anim-dash-flow,
+  .anim-route-flow,
+  .anim-drain-flow,
+  .anim-float-gentle,
+  .anim-kiln-glow,
+  .anim-pulse-ring,
+  .anim-seal-sway,
+  .anim-wave-1,
+  .anim-wave-2,
+  .anim-wave-3,
+  .anim-wave-4 {
+    animation: none !important;
+  }
+  .flashcard-inner {
+    transition: none !important;
+  }
+}
+
+/* Sleek dark scrollbars */
+.cc-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.cc-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cc-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+.cc-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.45);
+}
+
+/* Hide scrollbars cleanly for horizontal nav on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Printable CBSE Question Paper override (strictly print media) */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-paper {
+    display: block !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  .print-paper * {
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+}
