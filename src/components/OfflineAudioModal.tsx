@@ -565,7 +565,7 @@ export function OfflineAudioModal({
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-[#2c221e]/15 bg-[#f5efe2] px-5 py-3 text-[11px] text-[#5a4a42]">
           <span>
-            Playback order: Bundled MP3 → IndexedDB → Online Kore API → Local Device Voice
+            Offline Pack: Inbuilt Kore 655 MP3s → IndexedDB (Zero Device Voice)
           </span>
           <button
             type="button"

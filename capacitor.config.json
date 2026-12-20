@@ -1,0 +1,13 @@
+{
+  "appId": "com.cuzmomsaid.boards2027",
+  "appName": "Cuz MOM Said",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0A0B0F"
+  }
+}

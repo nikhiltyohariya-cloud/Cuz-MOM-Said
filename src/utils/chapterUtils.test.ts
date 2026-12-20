@@ -116,7 +116,7 @@ test("sanitizeProgressState handles corrupted or partial localStorage payloads",
   });
   assert.equal(valid.lastChapterId, "ch-5");
   assert.equal(valid.playbackSpeed, 1.25);
-  assert.equal(valid.voiceMode, "browser");
+  assert.equal(valid.voiceMode, "kore");
   assert.deepEqual(valid.completedTopics["ch-1"], ["t1-subsistence"]);
 });
 

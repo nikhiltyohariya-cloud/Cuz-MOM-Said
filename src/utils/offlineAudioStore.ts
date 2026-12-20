@@ -225,7 +225,7 @@ export async function fetchUrlAsDataUri(url: string): Promise<string | null> {
   }
 }
 
-export const OFFLINE_CACHE_NAME = "boards2027-kore-offline-v1";
+export const OFFLINE_CACHE_NAME = "boards2027-kore-offline-v4";
 
 export async function pinBundledAudioForOffline(
   manifest: BundledAudioManifest,
@@ -238,20 +238,29 @@ export async function pinBundledAudioForOffline(
     ...Object.values(manifest.clips).map((c) => c.url),
   ];
   let pinned = 0;
-  for (const url of urls) {
-    try {
-      const existing = await cache.match(url);
-      if (!existing) {
-        const res = await fetch(url);
-        if (res.ok) {
-          await cache.put(url, res);
+  const batchSize = 8;
+  for (let i = 0; i < urls.length; i += batchSize) {
+    const batch = urls.slice(i, i + batchSize);
+    await Promise.all(
+      batch.map(async (url) => {
+        try {
+          const existing = await cache.match(url, { ignoreSearch: true });
+          if (!existing) {
+            const res = await fetch(url);
+            const ct = (res.headers.get("content-type") || "").toLowerCase();
+            const isValid =
+              url.endsWith(".json") ? ct.includes("json") : ct.includes("audio");
+            if (res.ok && isValid) {
+              await cache.put(url, res);
+            }
+          }
+          pinned += 1;
+        } catch {
+          // Skip individual failed asset
         }
-      }
-      pinned += 1;
-      onProgress?.(pinned, urls.length);
-    } catch {
-      // Skip individual failed asset
-    }
+      })
+    );
+    onProgress?.(pinned, urls.length);
   }
   return pinned;
 }

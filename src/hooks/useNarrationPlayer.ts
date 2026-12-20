@@ -5,7 +5,6 @@ import type {
   PlaybackSpeed,
   SubjectId,
   TtsModelId,
-  VoiceMode,
 } from "../types/history";
 import { buildAudioCacheKey } from "../utils/audioPackUtils";
 import {
@@ -34,7 +33,6 @@ interface UseNarrationPlayerOptions {
   topicTitle?: string;
   cues: NarrationCue[];
   speed: PlaybackSpeed;
-  voiceMode: VoiceMode;
   ttsModelId: TtsModelId;
   autoAdvanceTopic?: boolean;
   onRequestNextTopic?: () => boolean;
@@ -54,7 +52,6 @@ export function useNarrationPlayer({
   topicTitle,
   cues,
   speed,
-  voiceMode,
   ttsModelId,
   autoAdvanceTopic = false,
   onRequestNextTopic,
@@ -80,7 +77,6 @@ export function useNarrationPlayer({
   const topicTitleRef = useRef(topicTitle);
   const chapterIdRef = useRef(chapterId);
   const subjectIdRef = useRef(subjectId);
-  const voiceModeRef = useRef(voiceMode);
   const ttsModelRef = useRef(ttsModelId);
   const manifestRef = useRef<BundledAudioManifest | null>(null);
   const rateLimitedRef = useRef(false);
@@ -98,7 +94,6 @@ export function useNarrationPlayer({
   topicTitleRef.current = topicTitle;
   chapterIdRef.current = chapterId;
   subjectIdRef.current = subjectId;
-  voiceModeRef.current = voiceMode;
   ttsModelRef.current = ttsModelId;
   manifestRef.current = bundledManifest;
   autoAdvanceRef.current = autoAdvanceTopic;
@@ -144,9 +139,6 @@ export function useNarrationPlayer({
       audioRef.current.onerror = null;
       audioRef.current.ontimeupdate = null;
       audioRef.current.pause();
-    }
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
     }
     setIsLoadingAudio(false);
   }, [clearFallbackTimer]);
@@ -314,7 +306,7 @@ export function useNarrationPlayer({
         return;
       }
       clearFallbackTimer();
-      setAudioTierStatus("device");
+      setAudioTierStatus("timed");
       const targetDuration = estimateCueDurationSeconds(cue.hinglishText);
       const startedAt = Date.now();
 
@@ -340,84 +332,6 @@ export function useNarrationPlayer({
     [clearFallbackTimer, finishTopicOrStop]
   );
 
-  const speakWithBrowserVoice = useCallback(
-    (cueIndex: number, sessionId: number, onAdvance: (nextIdx: number) => void) => {
-      const cue = cuesRef.current[cueIndex];
-      if (!cue) {
-        setIsPlaying(false);
-        return;
-      }
-      setAudioTierStatus("device");
-
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        runTimedVisualFallback(cueIndex, sessionId, onAdvance);
-        return;
-      }
-
-      const voices = window.speechSynthesis.getVoices();
-      if (voices.length === 0) {
-        runTimedVisualFallback(cueIndex, sessionId, onAdvance);
-        return;
-      }
-
-      window.speechSynthesis.cancel();
-      clearFallbackTimer();
-      const startedAt = Date.now();
-      let speechStarted = false;
-      fallbackTimerRef.current = window.setInterval(() => {
-        if (playbackSessionRef.current !== sessionId || !isPlayingRef.current) {
-          clearFallbackTimer();
-          return;
-        }
-        const elapsed = ((Date.now() - startedAt) / 1000) * speedRef.current;
-        if (!speechStarted && elapsed > 0.9) {
-          window.speechSynthesis.cancel();
-          runTimedVisualFallback(cueIndex, sessionId, onAdvance);
-          return;
-        }
-        setCueElapsedSeconds(elapsed);
-      }, 250);
-
-      const utterance = new SpeechSynthesisUtterance(cue.hinglishText);
-      const preferredVoice =
-        voices.find((v) => v.lang.toLowerCase() === "en-in") ??
-        voices.find((v) => v.lang.toLowerCase() === "hi-in") ??
-        voices.find((v) => v.lang.toLowerCase().startsWith("en"));
-
-      if (preferredVoice) {
-        utterance.voice = preferredVoice;
-        utterance.lang = preferredVoice.lang;
-      } else {
-        utterance.lang = "en-IN";
-      }
-      utterance.rate = speedRef.current;
-
-      utterance.onstart = () => {
-        speechStarted = true;
-      };
-
-      utterance.onend = () => {
-        clearFallbackTimer();
-        if (playbackSessionRef.current !== sessionId || !isPlayingRef.current) return;
-        const nextIdx = cueIndex + 1;
-        if (nextIdx < cuesRef.current.length) {
-          onAdvance(nextIdx);
-        } else {
-          finishTopicOrStop();
-        }
-      };
-
-      utterance.onerror = () => {
-        clearFallbackTimer();
-        if (playbackSessionRef.current !== sessionId) return;
-        runTimedVisualFallback(cueIndex, sessionId, onAdvance);
-      };
-
-      window.speechSynthesis.speak(utterance);
-    },
-    [clearFallbackTimer, finishTopicOrStop, runTimedVisualFallback]
-  );
-
   const playCueAtIndex = useCallback(
     async (cueIndex: number) => {
       const cue = cuesRef.current[cueIndex];
@@ -436,13 +350,7 @@ export function useNarrationPlayer({
         void playCueAtIndex(nextIdx);
       };
 
-      if (voiceModeRef.current === "browser") {
-        setAudioNotice(null);
-        speakWithBrowserVoice(cueIndex, sessionId, advance);
-        return;
-      }
-
-      // Kore offline-first waterfall: Bundled MP3 -> IndexedDB -> /api/tts -> Browser fallback
+      // Inbuilt Kore offline-first waterfall: Bundled 655 MP3s -> IndexedDB -> /api/tts -> Silent Timed Captions
       setIsLoadingAudio(true);
       try {
         const resolved = await resolveKoreAudioUri(cue.hinglishText, {
@@ -490,8 +398,8 @@ export function useNarrationPlayer({
 
         audio.onerror = () => {
           if (playbackSessionRef.current !== sessionId) return;
-          setAudioNotice("Could not decode Kore clip — switched to device voice fallback.");
-          speakWithBrowserVoice(cueIndex, sessionId, advance);
+          setAudioNotice("Could not decode Kore clip — advancing synchronized captions.");
+          runTimedVisualFallback(cueIndex, sessionId, advance);
         };
 
         await audio.play();
@@ -500,27 +408,23 @@ export function useNarrationPlayer({
         setIsLoadingAudio(false);
         if (err instanceof TtsRateLimitError) {
           setAudioNotice(
-            "Clip not yet downloaded & daily Kore quota (10/day) is full — playing local voice fallback."
+            "Custom clip outside inbuilt 655 Kore pack & daily quota reached — advancing timed captions."
           );
         } else {
           setAudioNotice(
-            "Clip not cached offline yet — playing local voice fallback. Download packs in Offline Audio."
+            "Clip not found in offline Kore pack — advancing timed captions (device voice disabled)."
           );
         }
-        speakWithBrowserVoice(cueIndex, sessionId, advance);
+        runTimedVisualFallback(cueIndex, sessionId, advance);
       }
     },
-    [finishTopicOrStop, resolveKoreAudioUri, speakWithBrowserVoice, stopAllAudio]
+    [finishTopicOrStop, resolveKoreAudioUri, runTimedVisualFallback, stopAllAudio]
   );
 
-  // Sync status badge when cue or mode changes while paused
+  // Sync status badge when cue changes while paused
   useEffect(() => {
     const cue = cues[currentCueIndex];
     if (!cue) return;
-    if (voiceMode === "browser") {
-      setAudioTierStatus("device");
-      return;
-    }
     const bundled = findBundledClip(bundledManifest, cue.id, cue.hinglishText);
     if (bundled) {
       setAudioTierStatus("bundled");
@@ -534,7 +438,7 @@ export function useNarrationPlayer({
     return () => {
       active = false;
     };
-  }, [bundledManifest, cues, currentCueIndex, voiceMode, cachedClipCount]);
+  }, [bundledManifest, cues, currentCueIndex, cachedClipCount]);
 
   useEffect(() => {
     const pending = pendingTopicStateRef.current;

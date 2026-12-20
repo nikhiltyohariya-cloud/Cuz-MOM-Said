@@ -24,7 +24,7 @@ test("getAudioTierBadgeLabel maps all 4 audio waterfall tiers accurately", () =>
   assert.equal(getAudioTierBadgeLabel("bundled"), "Bundled MP3 (Kore)");
   assert.equal(getAudioTierBadgeLabel("cached"), "Cached Offline (Kore)");
   assert.equal(getAudioTierBadgeLabel("online"), "Online (Kore API)");
-  assert.equal(getAudioTierBadgeLabel("device"), "Offline (Device Voice)");
+  assert.equal(getAudioTierBadgeLabel("timed"), "Kore Pack (Timed Captions)");
 });
 
 test("serializeAudioPack and parseAndValidateAudioPack round-trip valid clips and reject malformed input", () => {

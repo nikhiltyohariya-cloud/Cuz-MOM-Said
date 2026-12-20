@@ -105,7 +105,7 @@ export function sanitizeProgressState(raw: unknown): ProgressState {
   const speed = VALID_SPEEDS.includes(obj.playbackSpeed as PlaybackSpeed)
     ? (obj.playbackSpeed as PlaybackSpeed)
     : 1;
-  const voiceMode: VoiceMode = obj.voiceMode === "browser" ? "browser" : "kore";
+  const voiceMode: VoiceMode = "kore";
   const lastSubjectId: SubjectId = VALID_SUBJECTS.includes(obj.lastSubjectId as SubjectId)
     ? (obj.lastSubjectId as SubjectId)
     : "history";

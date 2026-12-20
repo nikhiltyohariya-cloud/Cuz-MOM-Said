@@ -40,9 +40,9 @@ export function getAudioTierBadgeLabel(tier: AudioTierStatus): string {
       return "Cached Offline (Kore)";
     case "online":
       return "Online (Kore API)";
-    case "device":
+    case "timed":
     default:
-      return "Offline (Device Voice)";
+      return "Kore Pack (Timed Captions)";
   }
 }
 

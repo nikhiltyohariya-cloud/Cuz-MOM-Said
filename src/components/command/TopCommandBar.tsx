@@ -13,6 +13,7 @@ import {
 import type { CommandTabId } from "../../types/command";
 import { formatClockTimer } from "../../utils/commandDates";
 import { computeLevelFromXp } from "../../utils/commandXp";
+import { PWAInstallButton } from "./PWAInstallButton";
 
 interface TabDef {
   id: CommandTabId;
@@ -117,8 +118,9 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
           })}
         </nav>
 
-        {/* Right: Single Compact Live Focus Timer Action */}
+        {/* Right: Single Compact Live Focus Timer Action + Install Prompt */}
         <div className="order-2 flex shrink-0 items-center gap-2 lg:order-3">
+          <PWAInstallButton compact />
           <button
             type="button"
             onClick={onOpenTimerModal}

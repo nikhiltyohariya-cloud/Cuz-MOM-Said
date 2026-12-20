@@ -3,7 +3,7 @@
   "voice": "Kore",
   "language": "hi-IN",
   "model": "gemini-3.8-flash-tts",
-  "generatedAt": "2026-12-19T13:38:52.394Z",
+  "generatedAt": "2026-12-20T05:55:30.790Z",
   "totalCuesInSyllabus": 655,
   "clips": {
     "cue-t1-1": {
@@ -931,8 +931,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 55533,
-      "savedAt": "2026-12-19T12:42:40.023Z"
+      "sizeBytes": 61293,
+      "savedAt": "2026-12-20T05:55:28.335Z"
     },
     "cue-ch5-t1-albiruni-2": {
       "cueId": "cue-ch5-t1-albiruni-2",
@@ -947,8 +947,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 63309,
-      "savedAt": "2026-12-19T12:42:40.975Z"
+      "sizeBytes": 65901,
+      "savedAt": "2026-12-20T05:55:29.157Z"
     },
     "cue-ch5-t1-albiruni-1": {
       "cueId": "cue-ch5-t1-albiruni-1",
@@ -963,8 +963,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 77997,
-      "savedAt": "2026-12-19T12:42:41.734Z"
+      "sizeBytes": 78861,
+      "savedAt": "2026-12-20T05:49:45.571Z"
     },
     "cue-ch5-t2-ibn-battuta-2": {
       "cueId": "cue-ch5-t2-ibn-battuta-2",
@@ -979,8 +979,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 73245,
-      "savedAt": "2026-12-19T12:42:43.907Z"
+      "sizeBytes": 74541,
+      "savedAt": "2026-12-20T05:49:44.856Z"
     },
     "cue-ch5-t3-bernier-1": {
       "cueId": "cue-ch5-t3-bernier-1",
@@ -1347,8 +1347,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 72093,
-      "savedAt": "2026-12-19T12:43:47.205Z"
+      "sizeBytes": 71661,
+      "savedAt": "2026-12-20T05:49:44.649Z"
     },
     "cue-ch8-t1-peasants-2": {
       "cueId": "cue-ch8-t1-peasants-2",
@@ -1363,8 +1363,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 70653,
-      "savedAt": "2026-12-19T12:43:51.370Z"
+      "sizeBytes": 68061,
+      "savedAt": "2026-12-20T05:49:44.252Z"
     },
     "cue-ch8-t1-peasants-1": {
       "cueId": "cue-ch8-t1-peasants-1",
@@ -1379,8 +1379,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 73533,
-      "savedAt": "2026-12-19T12:43:51.765Z"
+      "sizeBytes": 77133,
+      "savedAt": "2026-12-20T05:49:45.346Z"
     },
     "cue-ch8-t1-peasants-3": {
       "cueId": "cue-ch8-t1-peasants-3",
@@ -1395,8 +1395,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 62013,
-      "savedAt": "2026-12-19T12:43:52.240Z"
+      "sizeBytes": 74541,
+      "savedAt": "2026-12-20T05:49:45.128Z"
     },
     "cue-ch8-t2-women-forests-zamindars-2": {
       "cueId": "cue-ch8-t2-women-forests-zamindars-2",
@@ -1411,8 +1411,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 73533,
-      "savedAt": "2026-12-19T12:44:00.333Z"
+      "sizeBytes": 70221,
+      "savedAt": "2026-12-20T05:49:57.638Z"
     },
     "cue-ch8-t2-women-forests-zamindars-1": {
       "cueId": "cue-ch8-t2-women-forests-zamindars-1",
@@ -1427,8 +1427,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 77853,
-      "savedAt": "2026-12-19T12:44:01.006Z"
+      "sizeBytes": 76125,
+      "savedAt": "2026-12-20T05:55:30.781Z"
     },
     "cue-ch8-t2-women-forests-zamindars-3": {
       "cueId": "cue-ch8-t2-women-forests-zamindars-3",
@@ -1443,8 +1443,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 76989,
-      "savedAt": "2026-12-19T12:44:05.663Z"
+      "sizeBytes": 75837,
+      "savedAt": "2026-12-20T05:49:58.811Z"
     },
     "cue-ch8-t3-aini-akbari-2": {
       "cueId": "cue-ch8-t3-aini-akbari-2",
@@ -1459,8 +1459,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 87501,
-      "savedAt": "2026-12-19T12:44:07.699Z"
+      "sizeBytes": 89373,
+      "savedAt": "2026-12-20T05:50:01.414Z"
     },
     "cue-ch8-t3-aini-akbari-1": {
       "cueId": "cue-ch8-t3-aini-akbari-1",
@@ -1475,8 +1475,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 90093,
-      "savedAt": "2026-12-19T12:44:07.947Z"
+      "sizeBytes": 88509,
+      "savedAt": "2026-12-20T05:50:01.684Z"
     },
     "cue-ch8-t3-aini-akbari-3": {
       "cueId": "cue-ch8-t3-aini-akbari-3",
@@ -1907,8 +1907,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 66909,
-      "savedAt": "2026-12-19T12:45:29.540Z"
+      "sizeBytes": 81021,
+      "savedAt": "2026-12-20T05:50:17.813Z"
     },
     "cue-ch11-t3-quit-india-sources-1": {
       "cueId": "cue-ch11-t3-quit-india-sources-1",
@@ -1923,8 +1923,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 132141,
-      "savedAt": "2026-12-19T12:45:30.720Z"
+      "sizeBytes": 89085,
+      "savedAt": "2026-12-20T05:50:01.964Z"
     },
     "cue-ch12-t1-assembly-objectives-1": {
       "cueId": "cue-ch12-t1-assembly-objectives-1",
@@ -1939,8 +1939,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 87357,
-      "savedAt": "2026-12-19T12:45:34.586Z"
+      "sizeBytes": 90381,
+      "savedAt": "2026-12-20T05:50:15.721Z"
     },
     "cue-ch12-t1-assembly-objectives-2": {
       "cueId": "cue-ch12-t1-assembly-objectives-2",
@@ -1955,8 +1955,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 82029,
-      "savedAt": "2026-12-19T12:45:35.586Z"
+      "sizeBytes": 101181,
+      "savedAt": "2026-12-20T05:50:19.870Z"
     },
     "cue-ch12-t1-assembly-objectives-3": {
       "cueId": "cue-ch12-t1-assembly-objectives-3",
@@ -1971,8 +1971,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 73965,
-      "savedAt": "2026-12-19T12:45:38.985Z"
+      "sizeBytes": 73533,
+      "savedAt": "2026-12-20T05:50:15.438Z"
     },
     "cue-ch12-t2-electorates-rights-2": {
       "cueId": "cue-ch12-t2-electorates-rights-2",
@@ -1987,8 +1987,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 74253,
-      "savedAt": "2026-12-19T12:45:44.204Z"
+      "sizeBytes": 73533,
+      "savedAt": "2026-12-20T05:50:28.961Z"
     },
     "cue-ch12-t2-electorates-rights-1": {
       "cueId": "cue-ch12-t2-electorates-rights-1",
@@ -2003,8 +2003,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 87501,
-      "savedAt": "2026-12-19T12:45:45.274Z"
+      "sizeBytes": 93693,
+      "savedAt": "2026-12-20T05:50:18.460Z"
     },
     "cue-ch12-t2-electorates-rights-3": {
       "cueId": "cue-ch12-t2-electorates-rights-3",
@@ -2019,8 +2019,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 91533,
-      "savedAt": "2026-12-19T12:45:50.789Z"
+      "sizeBytes": 92541,
+      "savedAt": "2026-12-20T05:50:32.186Z"
     },
     "cue-ch12-t3-federalism-language-1": {
       "cueId": "cue-ch12-t3-federalism-language-1",
@@ -2035,8 +2035,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 90381,
-      "savedAt": "2026-12-19T12:45:51.766Z"
+      "sizeBytes": 88941,
+      "savedAt": "2026-12-20T05:50:33.928Z"
     },
     "cue-ch12-t3-federalism-language-2": {
       "cueId": "cue-ch12-t3-federalism-language-2",
@@ -2515,8 +2515,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 71085,
-      "savedAt": "2026-12-19T12:47:18.634Z"
+      "sizeBytes": 71949,
+      "savedAt": "2026-12-20T05:50:31.233Z"
     },
     "cue-ps3-t3-india-saarc-3": {
       "cueId": "cue-ps3-t3-india-saarc-3",
@@ -2531,8 +2531,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 64173,
-      "savedAt": "2026-12-19T12:47:21.001Z"
+      "sizeBytes": 66909,
+      "savedAt": "2026-12-20T05:50:32.505Z"
     },
     "cue-ps4-t1-un-structure-2": {
       "cueId": "cue-ps4-t1-un-structure-2",
@@ -2547,8 +2547,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 70653,
-      "savedAt": "2026-12-19T12:47:26.655Z"
+      "sizeBytes": 68925,
+      "savedAt": "2026-12-20T05:50:43.596Z"
     },
     "cue-ps4-t1-un-structure-3": {
       "cueId": "cue-ps4-t1-un-structure-3",
@@ -2563,8 +2563,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 68205,
-      "savedAt": "2026-12-19T12:47:27.935Z"
+      "sizeBytes": 73965,
+      "savedAt": "2026-12-20T05:50:45.556Z"
     },
     "cue-ps4-t1-un-structure-1": {
       "cueId": "cue-ps4-t1-un-structure-1",
@@ -2579,8 +2579,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 95133,
-      "savedAt": "2026-12-19T12:47:30.758Z"
+      "sizeBytes": 93261,
+      "savedAt": "2026-12-20T05:50:45.293Z"
     },
     "cue-ps4-t2-un-reforms-india-1": {
       "cueId": "cue-ps4-t2-un-reforms-india-1",
@@ -2595,8 +2595,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 92253,
-      "savedAt": "2026-12-19T12:47:35.403Z"
+      "sizeBytes": 88077,
+      "savedAt": "2026-12-20T05:50:48.231Z"
     },
     "cue-ps4-t2-un-reforms-india-2": {
       "cueId": "cue-ps4-t2-un-reforms-india-2",
@@ -2611,8 +2611,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 86781,
-      "savedAt": "2026-12-19T12:47:36.629Z"
+      "sizeBytes": 78429,
+      "savedAt": "2026-12-20T05:50:48.582Z"
     },
     "cue-ps4-t3-un-unipolar-1": {
       "cueId": "cue-ps4-t3-un-unipolar-1",
@@ -2627,8 +2627,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 68781,
-      "savedAt": "2026-12-19T12:47:40.282Z"
+      "sizeBytes": 68205,
+      "savedAt": "2026-12-20T05:50:57.949Z"
     },
     "cue-ps4-t2-un-reforms-india-3": {
       "cueId": "cue-ps4-t2-un-reforms-india-3",
@@ -2643,8 +2643,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 76701,
-      "savedAt": "2026-12-19T12:47:40.509Z"
+      "sizeBytes": 77709,
+      "savedAt": "2026-12-20T05:50:57.387Z"
     },
     "cue-ps4-t3-un-unipolar-2": {
       "cueId": "cue-ps4-t3-un-unipolar-2",
@@ -2659,8 +2659,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 72093,
-      "savedAt": "2026-12-19T12:47:43.763Z"
+      "sizeBytes": 72237,
+      "savedAt": "2026-12-20T05:50:58.392Z"
     },
     "cue-ps5-t1-traditional-security-1": {
       "cueId": "cue-ps5-t1-traditional-security-1",
@@ -3187,8 +3187,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 90381,
-      "savedAt": "2026-12-19T12:49:19.293Z"
+      "sizeBytes": 68061,
+      "savedAt": "2026-12-20T05:51:00.499Z"
     },
     "cue-ps8-6": {
       "cueId": "cue-ps8-6",
@@ -3203,8 +3203,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 89949,
-      "savedAt": "2026-12-19T12:49:21.929Z"
+      "sizeBytes": 94125,
+      "savedAt": "2026-12-20T05:51:05.474Z"
     },
     "cue-ps8-7": {
       "cueId": "cue-ps8-7",
@@ -3219,8 +3219,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 92541,
-      "savedAt": "2026-12-19T12:49:22.366Z"
+      "sizeBytes": 91533,
+      "savedAt": "2026-12-20T05:51:13.724Z"
     },
     "cue-ps8-8": {
       "cueId": "cue-ps8-8",
@@ -3235,8 +3235,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 79005,
-      "savedAt": "2026-12-19T12:49:24.023Z"
+      "sizeBytes": 90093,
+      "savedAt": "2026-12-20T05:51:13.992Z"
     },
     "cue-ps9-t1-ec-1952-1": {
       "cueId": "cue-ps9-t1-ec-1952-1",
@@ -3251,8 +3251,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 84621,
-      "savedAt": "2026-12-19T12:49:27.874Z"
+      "sizeBytes": 81885,
+      "savedAt": "2026-12-20T05:51:13.143Z"
     },
     "cue-ps9-t1-ec-1952-3": {
       "cueId": "cue-ps9-t1-ec-1952-3",
@@ -3267,8 +3267,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 54093,
-      "savedAt": "2026-12-19T12:49:32.088Z"
+      "sizeBytes": 52941,
+      "savedAt": "2026-12-20T05:51:15.170Z"
     },
     "cue-ps9-t2-coalition-factions-2": {
       "cueId": "cue-ps9-t2-coalition-factions-2",
@@ -3283,8 +3283,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 73101,
-      "savedAt": "2026-12-19T12:49:37.134Z"
+      "sizeBytes": 78141,
+      "savedAt": "2026-12-20T05:51:27.846Z"
     },
     "cue-ps9-t2-coalition-factions-1": {
       "cueId": "cue-ps9-t2-coalition-factions-1",
@@ -3299,8 +3299,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 80445,
-      "savedAt": "2026-12-19T12:49:37.460Z"
+      "sizeBytes": 82605,
+      "savedAt": "2026-12-20T05:51:28.082Z"
     },
     "cue-ps9-t1-ec-1952-2": {
       "cueId": "cue-ps9-t1-ec-1952-2",
@@ -3315,8 +3315,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 113853,
-      "savedAt": "2026-12-19T12:49:39.368Z"
+      "sizeBytes": 106221,
+      "savedAt": "2026-12-20T05:51:19.443Z"
     },
     "cue-ps9-t2-coalition-factions-3": {
       "cueId": "cue-ps9-t2-coalition-factions-3",
@@ -3763,8 +3763,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 54669,
-      "savedAt": "2026-12-19T12:51:10.768Z"
+      "sizeBytes": 53805,
+      "savedAt": "2026-12-20T05:51:38.599Z"
     },
     "cue-ps12-t3-1971-restoration-2": {
       "cueId": "cue-ps12-t3-1971-restoration-2",
@@ -3779,8 +3779,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 77709,
-      "savedAt": "2026-12-19T12:51:11.141Z"
+      "sizeBytes": 68061,
+      "savedAt": "2026-12-20T05:51:32.084Z"
     },
     "cue-ps12-t3-1971-restoration-1": {
       "cueId": "cue-ps12-t3-1971-restoration-1",
@@ -3795,8 +3795,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 87501,
-      "savedAt": "2026-12-19T12:51:12.727Z"
+      "sizeBytes": 94269,
+      "savedAt": "2026-12-20T05:51:31.868Z"
     },
     "cue-ps12-t2-split-1969-3": {
       "cueId": "cue-ps12-t2-split-1969-3",
@@ -3811,8 +3811,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 89373,
-      "savedAt": "2026-12-19T12:51:13.163Z"
+      "sizeBytes": 92973,
+      "savedAt": "2026-12-20T05:51:30.763Z"
     },
     "cue-ps13-t1-background-1": {
       "cueId": "cue-ps13-t1-background-1",
@@ -3827,8 +3827,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 107373,
-      "savedAt": "2026-12-19T12:51:20.310Z"
+      "sizeBytes": 104493,
+      "savedAt": "2026-12-20T05:51:46.760Z"
     },
     "cue-ps13-t1-background-3": {
       "cueId": "cue-ps13-t1-background-3",
@@ -3843,8 +3843,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 84621,
-      "savedAt": "2026-12-19T12:51:26.693Z"
+      "sizeBytes": 78861,
+      "savedAt": "2026-12-20T05:51:46.203Z"
     },
     "cue-ps13-t1-background-2": {
       "cueId": "cue-ps13-t1-background-2",
@@ -3859,8 +3859,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 97293,
-      "savedAt": "2026-12-19T12:51:27.886Z"
+      "sizeBytes": 93693,
+      "savedAt": "2026-12-20T05:51:47.197Z"
     },
     "cue-ps13-t2-emergency-1975-2": {
       "cueId": "cue-ps13-t2-emergency-1975-2",
@@ -3875,8 +3875,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 83901,
-      "savedAt": "2026-12-19T12:51:28.282Z"
+      "sizeBytes": 84189,
+      "savedAt": "2026-12-20T05:51:53.841Z"
     },
     "cue-ps13-t2-emergency-1975-1": {
       "cueId": "cue-ps13-t2-emergency-1975-1",
@@ -3891,8 +3891,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 87789,
-      "savedAt": "2026-12-19T12:51:28.629Z"
+      "sizeBytes": 169149,
+      "savedAt": "2026-12-20T05:52:01.834Z"
     },
     "cue-ps13-t2-emergency-1975-3": {
       "cueId": "cue-ps13-t2-emergency-1975-3",
@@ -4179,8 +4179,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 73533,
-      "savedAt": "2026-12-19T12:53:18.480Z"
+      "sizeBytes": 65469,
+      "savedAt": "2026-12-20T05:51:59.057Z"
     },
     "cue-ps15-t3-consensus-nda3-2": {
       "cueId": "cue-ps15-t3-consensus-nda3-2",
@@ -4195,8 +4195,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 98445,
-      "savedAt": "2026-12-19T12:53:20.227Z"
+      "sizeBytes": 94701,
+      "savedAt": "2026-12-20T05:52:03.295Z"
     },
     "cue-geo1-t1-nature-2": {
       "cueId": "cue-geo1-t1-nature-2",
@@ -4419,8 +4419,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 70365,
-      "savedAt": "2026-12-19T12:54:57.528Z"
+      "sizeBytes": 68781,
+      "savedAt": "2026-12-20T05:51:59.748Z"
     },
     "cue-geo2-t2-change-3": {
       "cueId": "cue-geo2-t2-change-3",
@@ -4435,8 +4435,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 64029,
-      "savedAt": "2026-12-19T12:55:01.113Z"
+      "sizeBytes": 64317,
+      "savedAt": "2026-12-20T05:52:05.454Z"
     },
     "cue-geo2-t3-transition-1": {
       "cueId": "cue-geo2-t3-transition-1",
@@ -4451,8 +4451,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 67773,
-      "savedAt": "2026-12-19T12:55:09.706Z"
+      "sizeBytes": 70365,
+      "savedAt": "2026-12-20T05:52:11.704Z"
     },
     "cue-geo2-t3-transition-2": {
       "cueId": "cue-geo2-t3-transition-2",
@@ -4659,8 +4659,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 71661,
-      "savedAt": "2026-12-19T12:56:46.425Z"
+      "sizeBytes": 70653,
+      "savedAt": "2026-12-20T05:52:12.450Z"
     },
     "cue-geo4-t2-farming-1": {
       "cueId": "cue-geo4-t2-farming-1",
@@ -4675,8 +4675,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 82461,
-      "savedAt": "2026-12-19T12:56:54.198Z"
+      "sizeBytes": 75981,
+      "savedAt": "2026-12-20T05:52:15.304Z"
     },
     "cue-geo4-t2-farming-2": {
       "cueId": "cue-geo4-t2-farming-2",
@@ -4931,8 +4931,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 72669,
-      "savedAt": "2026-12-19T12:58:39.965Z"
+      "sizeBytes": 83757,
+      "savedAt": "2026-12-20T05:52:18.352Z"
     },
     "cue-geo6-t1-tertiary-3": {
       "cueId": "cue-geo6-t1-tertiary-3",
@@ -4947,8 +4947,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 69213,
-      "savedAt": "2026-12-19T12:58:40.865Z"
+      "sizeBytes": 66909,
+      "savedAt": "2026-12-20T05:52:17.417Z"
     },
     "cue-geo6-t2-quat-2": {
       "cueId": "cue-geo6-t2-quat-2",
@@ -5171,8 +5171,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 87933,
-      "savedAt": "2026-12-19T13:00:19.394Z"
+      "sizeBytes": 91821,
+      "savedAt": "2026-12-20T05:52:27.874Z"
     },
     "cue-geo8-t1-basis-1": {
       "cueId": "cue-geo8-t1-basis-1",
@@ -5187,8 +5187,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 92973,
-      "savedAt": "2026-12-19T13:00:30.789Z"
+      "sizeBytes": 79581,
+      "savedAt": "2026-12-20T05:52:26.813Z"
     },
     "cue-geo8-t1-basis-2": {
       "cueId": "cue-geo8-t1-basis-2",
@@ -5395,8 +5395,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 84765,
-      "savedAt": "2026-12-19T13:02:06.088Z"
+      "sizeBytes": 89085,
+      "savedAt": "2026-12-20T05:52:31.080Z"
     },
     "cue-geo9-t2-youth-3": {
       "cueId": "cue-geo9-t2-youth-3",
@@ -5411,8 +5411,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 63741,
-      "savedAt": "2026-12-19T13:02:07.577Z"
+      "sizeBytes": 62013,
+      "savedAt": "2026-12-20T05:52:28.586Z"
     },
     "cue-geo9-t3-occupational-1": {
       "cueId": "cue-geo9-t3-occupational-1",
@@ -5651,8 +5651,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 78861,
-      "savedAt": "2026-12-19T13:03:55.522Z"
+      "sizeBytes": 75261,
+      "savedAt": "2026-12-20T05:52:32.182Z"
     },
     "cue-geo11-t2-crops-1": {
       "cueId": "cue-geo11-t2-crops-1",
@@ -5667,8 +5667,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 91677,
-      "savedAt": "2026-12-19T13:03:58.744Z"
+      "sizeBytes": 90813,
+      "savedAt": "2026-12-20T05:52:42.931Z"
     },
     "cue-geo11-t2-crops-2": {
       "cueId": "cue-geo11-t2-crops-2",
@@ -5891,8 +5891,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 68493,
-      "savedAt": "2026-12-19T13:05:38.637Z"
+      "sizeBytes": 69501,
+      "savedAt": "2026-12-20T05:52:40.313Z"
     },
     "cue-geo13-t1-belts-1": {
       "cueId": "cue-geo13-t1-belts-1",
@@ -5907,8 +5907,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 76557,
-      "savedAt": "2026-12-19T13:05:46.548Z"
+      "sizeBytes": 76413,
+      "savedAt": "2026-12-20T05:52:42.203Z"
     },
     "cue-geo13-t1-belts-2": {
       "cueId": "cue-geo13-t1-belts-2",
@@ -5923,8 +5923,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 80445,
-      "savedAt": "2026-12-19T13:05:53.045Z"
+      "sizeBytes": 89661,
+      "savedAt": "2026-12-20T05:52:47.144Z"
     },
     "cue-geo13-t1-belts-3": {
       "cueId": "cue-geo13-t1-belts-3",
@@ -6147,8 +6147,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 85053,
-      "savedAt": "2026-12-19T13:07:26.650Z"
+      "sizeBytes": 105069,
+      "savedAt": "2026-12-20T05:52:50.740Z"
     },
     "cue-geo14-t3-igcp-2": {
       "cueId": "cue-geo14-t3-igcp-2",
@@ -6164,7 +6164,7 @@
       "voice": "Kore",
       "model": "gemini-4-live",
       "sizeBytes": 78861,
-      "savedAt": "2026-12-19T13:07:34.947Z"
+      "savedAt": "2026-12-20T05:52:54.442Z"
     },
     "cue-geo14-t3-igcp-3": {
       "cueId": "cue-geo14-t3-igcp-3",
@@ -6179,8 +6179,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 86493,
-      "savedAt": "2026-12-19T13:07:41.918Z"
+      "sizeBytes": 74397,
+      "savedAt": "2026-12-20T05:52:55.598Z"
     },
     "cue-geo15-t1-land-1": {
       "cueId": "cue-geo15-t1-land-1",
@@ -6195,8 +6195,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 85053,
-      "savedAt": "2026-12-19T13:07:49.963Z"
+      "sizeBytes": 80733,
+      "savedAt": "2026-12-20T05:52:57.372Z"
     },
     "cue-geo15-t1-land-2": {
       "cueId": "cue-geo15-t1-land-2",
@@ -6403,8 +6403,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 64605,
-      "savedAt": "2026-12-19T13:09:22.431Z"
+      "sizeBytes": 62013,
+      "savedAt": "2026-12-20T05:52:58.188Z"
     },
     "cue-geo16-t2-west-3": {
       "cueId": "cue-geo16-t2-west-3",
@@ -6419,8 +6419,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 64173,
-      "savedAt": "2026-12-19T13:09:28.778Z"
+      "sizeBytes": 61725,
+      "savedAt": "2026-12-20T05:53:01.790Z"
     },
     "cue-geo16-t3-east-1": {
       "cueId": "cue-geo16-t3-east-1",
@@ -6435,8 +6435,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 83901,
-      "savedAt": "2026-12-19T13:09:37.359Z"
+      "sizeBytes": 73245,
+      "savedAt": "2026-12-20T05:53:07.462Z"
     },
     "cue-geo16-t3-east-2": {
       "cueId": "cue-geo16-t3-east-2",
@@ -6643,8 +6643,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 99885,
-      "savedAt": "2026-12-19T13:11:08.515Z"
+      "sizeBytes": 97293,
+      "savedAt": "2026-12-20T05:53:12.605Z"
     },
     "cue-eng1-3": {
       "cueId": "cue-eng1-3",
@@ -6659,8 +6659,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 75549,
-      "savedAt": "2026-12-19T13:11:20.634Z"
+      "sizeBytes": 86637,
+      "savedAt": "2026-12-20T05:53:12.866Z"
     },
     "cue-eng1-4": {
       "cueId": "cue-eng1-4",
@@ -6899,8 +6899,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 82605,
-      "savedAt": "2026-12-19T13:12:58.461Z"
+      "sizeBytes": 85053,
+      "savedAt": "2026-12-20T05:53:13.296Z"
     },
     "cue-eng3-t1-margolin-2": {
       "cueId": "cue-eng3-t1-margolin-2",
@@ -6915,8 +6915,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 72093,
-      "savedAt": "2026-12-19T13:13:02.924Z"
+      "sizeBytes": 67053,
+      "savedAt": "2026-12-20T05:53:14.467Z"
     },
     "cue-eng3-t1-margolin-3": {
       "cueId": "cue-eng3-t1-margolin-3",
@@ -7187,8 +7187,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 82173,
-      "savedAt": "2026-12-19T13:14:43.734Z"
+      "sizeBytes": 80301,
+      "savedAt": "2026-12-20T05:53:21.757Z"
     },
     "cue-eng5-t1-ticket-2": {
       "cueId": "cue-eng5-t1-ticket-2",
@@ -7203,8 +7203,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 82461,
-      "savedAt": "2026-12-19T13:14:49.340Z"
+      "sizeBytes": 76989,
+      "savedAt": "2026-12-20T05:53:26.803Z"
     },
     "cue-eng5-t1-ticket-3": {
       "cueId": "cue-eng5-t1-ticket-3",
@@ -7219,8 +7219,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 55821,
-      "savedAt": "2026-12-19T13:14:53.892Z"
+      "sizeBytes": 47757,
+      "savedAt": "2026-12-20T05:53:21.956Z"
     },
     "cue-eng5-t2-truth-1": {
       "cueId": "cue-eng5-t2-truth-1",
@@ -7235,8 +7235,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 60141,
-      "savedAt": "2026-12-19T13:15:00.512Z"
+      "sizeBytes": 59853,
+      "savedAt": "2026-12-20T05:53:23.996Z"
     },
     "cue-eng5-t2-truth-2": {
       "cueId": "cue-eng5-t2-truth-2",
@@ -7491,8 +7491,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 67773,
-      "savedAt": "2026-12-19T13:16:39.033Z"
+      "sizeBytes": 69789,
+      "savedAt": "2026-12-20T05:53:27.020Z"
     },
     "cue-eng7-t2-shakespeare-1": {
       "cueId": "cue-eng7-t2-shakespeare-1",
@@ -7507,8 +7507,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 64461,
-      "savedAt": "2026-12-19T13:16:41.376Z"
+      "sizeBytes": 63021,
+      "savedAt": "2026-12-20T05:53:33.202Z"
     },
     "cue-eng7-t2-shakespeare-2": {
       "cueId": "cue-eng7-t2-shakespeare-2",
@@ -7779,8 +7779,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 58701,
-      "savedAt": "2026-12-19T13:18:25.359Z"
+      "sizeBytes": 61581,
+      "savedAt": "2026-12-20T05:53:33.409Z"
     },
     "cue-eng9-t2-miracle-1": {
       "cueId": "cue-eng9-t2-miracle-1",
@@ -7795,8 +7795,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 77277,
-      "savedAt": "2026-12-19T13:18:31.161Z"
+      "sizeBytes": 82029,
+      "savedAt": "2026-12-20T05:53:38.597Z"
     },
     "cue-eng9-t2-miracle-2": {
       "cueId": "cue-eng9-t2-miracle-2",
@@ -8067,8 +8067,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 41133,
-      "savedAt": "2026-12-19T13:20:06.837Z"
+      "sizeBytes": 40701,
+      "savedAt": "2026-12-20T05:53:34.746Z"
     },
     "cue-eng11-t2-kamaladas-1": {
       "cueId": "cue-eng11-t2-kamaladas-1",
@@ -8083,8 +8083,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 75981,
-      "savedAt": "2026-12-19T13:20:13.442Z"
+      "sizeBytes": 80445,
+      "savedAt": "2026-12-20T05:53:41.336Z"
     },
     "cue-eng11-t2-kamaladas-2": {
       "cueId": "cue-eng11-t2-kamaladas-2",
@@ -8099,8 +8099,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 74973,
-      "savedAt": "2026-12-19T13:20:20.213Z"
+      "sizeBytes": 80013,
+      "savedAt": "2026-12-20T05:53:47.735Z"
     },
     "cue-eng11-t2-kamaladas-3": {
       "cueId": "cue-eng11-t2-kamaladas-3",
@@ -8355,8 +8355,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 59853,
-      "savedAt": "2026-12-19T13:21:56.454Z"
+      "sizeBytes": 56109,
+      "savedAt": "2026-12-20T05:53:45.004Z"
     },
     "cue-eng13-t1-stream-3": {
       "cueId": "cue-eng13-t1-stream-3",
@@ -8371,8 +8371,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 65901,
-      "savedAt": "2026-12-19T13:21:56.681Z"
+      "sizeBytes": 63309,
+      "savedAt": "2026-12-20T05:53:45.547Z"
     },
     "cue-eng13-t2-snail-2": {
       "cueId": "cue-eng13-t2-snail-2",
@@ -8387,8 +8387,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 70653,
-      "savedAt": "2026-12-19T13:22:09.305Z"
+      "sizeBytes": 68925,
+      "savedAt": "2026-12-20T05:53:50.971Z"
     },
     "cue-eng13-t2-snail-3": {
       "cueId": "cue-eng13-t2-snail-3",
@@ -8643,8 +8643,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 59277,
-      "savedAt": "2026-12-19T13:23:40.119Z"
+      "sizeBytes": 54813,
+      "savedAt": "2026-12-20T05:53:51.395Z"
     },
     "cue-eng15-t2-morality-1": {
       "cueId": "cue-eng15-t2-morality-1",
@@ -8659,8 +8659,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 57405,
-      "savedAt": "2026-12-19T13:23:40.424Z"
+      "sizeBytes": 63453,
+      "savedAt": "2026-12-20T05:53:56.657Z"
     },
     "cue-eng15-t2-morality-2": {
       "cueId": "cue-eng15-t2-morality-2",
@@ -8675,8 +8675,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 57549,
-      "savedAt": "2026-12-19T13:23:50.636Z"
+      "sizeBytes": 55533,
+      "savedAt": "2026-12-20T05:53:56.229Z"
     },
     "cue-eng15-t2-morality-3": {
       "cueId": "cue-eng15-t2-morality-3",
@@ -8691,8 +8691,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 58989,
-      "savedAt": "2026-12-19T13:23:51.236Z"
+      "sizeBytes": 54381,
+      "savedAt": "2026-12-20T05:53:57.783Z"
     },
     "cue-eng15-t3-style-2": {
       "cueId": "cue-eng15-t3-style-2",
@@ -8931,8 +8931,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 80157,
-      "savedAt": "2026-12-19T13:25:31.567Z"
+      "sizeBytes": 82605,
+      "savedAt": "2026-12-20T05:54:05.754Z"
     },
     "cue-eng17-t2-karnad-1": {
       "cueId": "cue-eng17-t2-karnad-1",
@@ -8947,8 +8947,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 89661,
-      "savedAt": "2026-12-19T13:25:33.635Z"
+      "sizeBytes": 85341,
+      "savedAt": "2026-12-20T05:54:06.551Z"
     },
     "cue-eng17-t2-karnad-3": {
       "cueId": "cue-eng17-t2-karnad-3",
@@ -8963,8 +8963,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 63309,
-      "savedAt": "2026-12-19T13:25:45.134Z"
+      "sizeBytes": 59133,
+      "savedAt": "2026-12-20T05:54:07.188Z"
     },
     "cue-eng17-t2-karnad-2": {
       "cueId": "cue-eng17-t2-karnad-2",
@@ -9187,8 +9187,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 103485,
-      "savedAt": "2026-12-19T13:27:18.087Z"
+      "sizeBytes": 124221,
+      "savedAt": "2026-12-20T05:54:18.953Z"
     },
     "cue-pe2-t1-posture-3": {
       "cueId": "cue-pe2-t1-posture-3",
@@ -9203,8 +9203,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 82029,
-      "savedAt": "2026-12-19T13:27:27.823Z"
+      "sizeBytes": 85197,
+      "savedAt": "2026-12-20T05:54:12.821Z"
     },
     "cue-pe2-t2-triad-1": {
       "cueId": "cue-pe2-t2-triad-1",
@@ -9379,8 +9379,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 85629,
-      "savedAt": "2026-12-19T13:29:05.740Z"
+      "sizeBytes": 76845,
+      "savedAt": "2026-12-20T05:54:19.805Z"
     },
     "cue-pe3-6": {
       "cueId": "cue-pe3-6",
@@ -9603,8 +9603,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 60717,
-      "savedAt": "2026-12-19T13:30:51.752Z"
+      "sizeBytes": 64893,
+      "savedAt": "2026-12-20T05:54:19.180Z"
     },
     "cue-pe5-t1-nutrients-2": {
       "cueId": "cue-pe5-t1-nutrients-2",
@@ -9619,8 +9619,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 136173,
-      "savedAt": "2026-12-19T13:30:55.273Z"
+      "sizeBytes": 80733,
+      "savedAt": "2026-12-20T05:54:21.127Z"
     },
     "cue-pe5-t2-nonnut-2": {
       "cueId": "cue-pe5-t2-nonnut-2",
@@ -9811,8 +9811,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 73965,
-      "savedAt": "2026-12-19T13:32:40.768Z"
+      "sizeBytes": 82605,
+      "savedAt": "2026-12-20T05:54:27.918Z"
     },
     "cue-pe6-t3-rikli-1": {
       "cueId": "cue-pe6-t3-rikli-1",
@@ -9827,8 +9827,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 88797,
-      "savedAt": "2026-12-19T13:32:44.448Z"
+      "sizeBytes": 91677,
+      "savedAt": "2026-12-20T05:54:35.851Z"
     },
     "cue-pe6-t3-rikli-2": {
       "cueId": "cue-pe6-t3-rikli-2",
@@ -10003,8 +10003,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 90813,
-      "savedAt": "2026-12-19T13:34:28.072Z"
+      "sizeBytes": 89661,
+      "savedAt": "2026-12-20T05:54:35.602Z"
     },
     "cue-pe7-t3-bones-3": {
       "cueId": "cue-pe7-t3-bones-3",
@@ -10019,8 +10019,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 118749,
-      "savedAt": "2026-12-19T13:34:31.403Z"
+      "sizeBytes": 123645,
+      "savedAt": "2026-12-20T05:54:41.539Z"
     },
     "cue-pe8-t1-newton-2": {
       "cueId": "cue-pe8-t1-newton-2",
@@ -10259,8 +10259,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 64605,
-      "savedAt": "2026-12-19T13:36:09.503Z"
+      "sizeBytes": 71085,
+      "savedAt": "2026-12-20T05:54:40.797Z"
     },
     "cue-pe9-t3-aggr-1": {
       "cueId": "cue-pe9-t3-aggr-1",
@@ -10275,8 +10275,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 70941,
-      "savedAt": "2026-12-19T13:36:09.721Z"
+      "sizeBytes": 71373,
+      "savedAt": "2026-12-20T05:54:34.075Z"
     },
     "cue-pe9-t3-aggr-3": {
       "cueId": "cue-pe9-t3-aggr-3",
@@ -10291,8 +10291,8 @@
       "mimeType": "audio/mpeg",
       "voice": "Kore",
       "model": "gemini-4-live",
-      "sizeBytes": 74829,
-      "savedAt": "2026-12-19T13:36:22.949Z"
+      "sizeBytes": 84333,
+      "savedAt": "2026-12-20T05:54:48.933Z"
     },
     "cue-pe10-t1-strength-1": {
       "cueId": "cue-pe10-t1-strength-1",

@@ -4,11 +4,11 @@ export type BookPart = "I" | "II" | "III";
 
 export type PlaybackSpeed = 0.75 | 1 | 1.25 | 1.5;
 
-export type VoiceMode = "kore" | "browser";
+export type VoiceMode = "kore";
 
 export type StageViewMode = "video" | "interactive";
 
-export type AudioTierStatus = "bundled" | "cached" | "online" | "device";
+export type AudioTierStatus = "bundled" | "cached" | "online" | "timed";
 
 export type TtsModelId = "gemini-3.8-flash-lite-tts" | "gemini-3.8-flash-tts";
 

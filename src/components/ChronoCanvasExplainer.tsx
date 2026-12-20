@@ -11,7 +11,6 @@ import type {
   SubjectId,
   Topic,
   TtsModelId,
-  VoiceMode,
 } from "../types/history";
 import {
   calculateChapterProgress,
@@ -318,7 +317,6 @@ export function ChronoCanvasExplainer({
     topicTitle: activeTopic?.title,
     cues: activeTopic?.narrationCues ?? [],
     speed: progress.playbackSpeed,
-    voiceMode: progress.voiceMode,
     ttsModelId: progress.ttsModelId,
     autoAdvanceTopic: stageMode === "video",
     onRequestNextTopic: handleRequestNextTopic,
@@ -725,7 +723,6 @@ export function ChronoCanvasExplainer({
         isPlaying={player.isPlaying}
         isLoadingAudio={player.isLoadingAudio}
         speed={progress.playbackSpeed}
-        voiceMode={progress.voiceMode}
         audioTierStatus={player.audioTierStatus}
         currentCue={player.currentCue}
         currentCueIndex={player.currentCueIndex}
@@ -742,9 +739,6 @@ export function ChronoCanvasExplainer({
         onSelectTopic={handleSelectTopic}
         onChangeSpeed={(speed: PlaybackSpeed) =>
           setProgress((prev) => ({ ...prev, playbackSpeed: speed }))
-        }
-        onChangeVoiceMode={(voiceMode: VoiceMode) =>
-          setProgress((prev) => ({ ...prev, voiceMode }))
         }
         onStepCue={player.stepCue}
         onSeekToTime={handleSeekToTime}

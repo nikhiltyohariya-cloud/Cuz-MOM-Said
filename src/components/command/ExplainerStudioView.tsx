@@ -182,7 +182,7 @@ export const ExplainerStudioView: React.FC<ExplainerStudioViewProps> = ({
   const tierLabel =
     matchedPackClip || sceneCachedClip || activeTier === "indexeddb"
       ? "Cached Kore WAV"
-      : "Device Voice Fallback";
+      : "Inbuilt Kore Pack";
 
   return (
     <div className="space-y-4">

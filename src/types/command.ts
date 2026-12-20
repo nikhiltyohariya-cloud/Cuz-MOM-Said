@@ -16,7 +16,7 @@ export type KoreModelChoice =
   | "gemini-3.1-flash-tts-preview"
   | "gemini-2.5-flash-preview-tts";
 
-export type AudioSourceTier = "indexeddb" | "server-tts" | "device-fallback" | "idle";
+export type AudioSourceTier = "indexeddb" | "server-tts" | "idle";
 
 export interface SubjectConfig {
   id: BoardsSubjectId;

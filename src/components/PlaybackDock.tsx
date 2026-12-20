@@ -18,7 +18,6 @@ import type {
   PlaybackSpeed,
   StageViewMode,
   Topic,
-  VoiceMode,
 } from "../types/history";
 import { getAudioTierBadgeLabel } from "../utils/audioPackUtils";
 import { formatVideoTimestamp, type ChapterTimeline } from "../utils/videoTimeline";
@@ -31,7 +30,6 @@ interface PlaybackDockProps {
   isPlaying: boolean;
   isLoadingAudio: boolean;
   speed: PlaybackSpeed;
-  voiceMode: VoiceMode;
   audioTierStatus: AudioTierStatus;
   currentCue: NarrationCue | null;
   currentCueIndex: number;
@@ -47,7 +45,6 @@ interface PlaybackDockProps {
   onNextTopic: () => void;
   onSelectTopic: (topicId: string) => void;
   onChangeSpeed: (speed: PlaybackSpeed) => void;
-  onChangeVoiceMode: (mode: VoiceMode) => void;
   onStepCue: (delta: -1 | 1) => void;
   onSeekToTime: (seconds: number) => void;
   onToggleCaptions: () => void;
@@ -65,7 +62,6 @@ export function PlaybackDock({
   isPlaying,
   isLoadingAudio,
   speed,
-  voiceMode,
   audioTierStatus,
   currentCue,
   currentCueIndex,
@@ -81,7 +77,6 @@ export function PlaybackDock({
   onNextTopic,
   onSelectTopic,
   onChangeSpeed,
-  onChangeVoiceMode,
   onStepCue,
   onSeekToTime,
   onToggleCaptions,
@@ -365,33 +360,11 @@ export function PlaybackDock({
             )}
 
             <div
-              role="group"
-              aria-label="Voice engine selection"
-              className="flex items-center rounded-md border border-[#2c221e]/15 bg-[#f5efe2] p-0.5"
+              aria-label="Inbuilt Kore offline voice pack active"
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#2e6f40]/35 bg-[#e6efe8] px-2.5 text-[11px] font-semibold text-[#2e6f40] whitespace-nowrap"
             >
-              <Volume2 className="mx-1.5 h-3.5 w-3.5 text-[#5a4a42] hidden sm:block" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() => onChangeVoiceMode("kore")}
-                className={`whitespace-nowrap rounded px-2 py-1 text-[11px] font-semibold transition-colors ${
-                  voiceMode === "kore"
-                    ? "bg-[#3d4f5c] text-[#faf6ed]"
-                    : "text-[#5a4a42] hover:text-[#2c221e]"
-                }`}
-              >
-                Kore AI
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeVoiceMode("browser")}
-                className={`whitespace-nowrap rounded px-2 py-1 text-[11px] font-semibold transition-colors ${
-                  voiceMode === "browser"
-                    ? "bg-[#3d4f5c] text-[#faf6ed]"
-                    : "text-[#5a4a42] hover:text-[#2c221e]"
-                }`}
-              >
-                Browser
-              </button>
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Kore Offline</span>
             </div>
 
             <div
