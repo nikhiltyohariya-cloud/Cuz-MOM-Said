@@ -1,14 +1,16 @@
 import type {
+  DailyPyqPdfRecord,
   TopicJsonSchema,
   VaultPdfRecord,
   VoiceClipRecord,
 } from "../types/command";
 
 const DB_NAME = "boards2027_command_vault_v1";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_TOPICS = "topics";
 const STORE_AUDIO = "voiceClips";
 const STORE_PDFS = "pdfs";
+const STORE_DAILY_PYQ_PDFS = "dailyPyqPdfs";
 
 function openVaultDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -23,6 +25,9 @@ function openVaultDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORE_PDFS)) {
         db.createObjectStore(STORE_PDFS, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORE_DAILY_PYQ_PDFS)) {
+        db.createObjectStore(STORE_DAILY_PYQ_PDFS, { keyPath: "slotKey" });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -130,6 +135,51 @@ export async function deleteVaultPdfFromDb(id: string): Promise<void> {
   const db = await openVaultDb();
   const tx = db.transaction(STORE_PDFS, "readwrite");
   tx.objectStore(STORE_PDFS).delete(id);
+  await txDone(tx);
+}
+
+/* ---------------- Daily PYQ Solver PDF Store ---------------- */
+export async function listDailyPyqPdfsFromDb(): Promise<DailyPyqPdfRecord[]> {
+  const db = await openVaultDb();
+  return new Promise((resolve) => {
+    const tx = db.transaction(STORE_DAILY_PYQ_PDFS, "readonly");
+    const req = tx.objectStore(STORE_DAILY_PYQ_PDFS).getAll();
+    req.onsuccess = () => {
+      const items = (req.result as DailyPyqPdfRecord[]) || [];
+      items.sort((a, b) => a.date.localeCompare(b.date) || a.setNumber - b.setNumber);
+      resolve(items);
+    };
+    req.onerror = () => resolve([]);
+  });
+}
+
+export async function saveDailyPyqPdfToDb(pdf: DailyPyqPdfRecord): Promise<void> {
+  const db = await openVaultDb();
+  const tx = db.transaction(STORE_DAILY_PYQ_PDFS, "readwrite");
+  tx.objectStore(STORE_DAILY_PYQ_PDFS).put(pdf);
+  await txDone(tx);
+}
+
+export async function saveManyDailyPyqPdfsToDb(pdfs: DailyPyqPdfRecord[]): Promise<void> {
+  if (pdfs.length === 0) return;
+  const db = await openVaultDb();
+  const tx = db.transaction(STORE_DAILY_PYQ_PDFS, "readwrite");
+  const store = tx.objectStore(STORE_DAILY_PYQ_PDFS);
+  for (const pdf of pdfs) store.put(pdf);
+  await txDone(tx);
+}
+
+export async function deleteDailyPyqPdfFromDb(slotKey: string): Promise<void> {
+  const db = await openVaultDb();
+  const tx = db.transaction(STORE_DAILY_PYQ_PDFS, "readwrite");
+  tx.objectStore(STORE_DAILY_PYQ_PDFS).delete(slotKey);
+  await txDone(tx);
+}
+
+export async function clearDailyPyqPdfsFromDb(): Promise<void> {
+  const db = await openVaultDb();
+  const tx = db.transaction(STORE_DAILY_PYQ_PDFS, "readwrite");
+  tx.objectStore(STORE_DAILY_PYQ_PDFS).clear();
   await txDone(tx);
 }
 

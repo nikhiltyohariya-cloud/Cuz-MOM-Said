@@ -3,6 +3,7 @@ import type {
   BoardLabProgress,
   CommandBackupPayload,
   CommandSettings,
+  DailyPyqScoreLog,
   FlashcardSrsState,
   FocusSessionLog,
   PlannerDay,
@@ -20,6 +21,7 @@ const KEYS = {
   unlocks: "boards2027_cc_unlocks_v1",
   settings: "boards2027_cc_settings_v1",
   boardlab: "boards2027_cc_boardlab_v1",
+  dailyPyqScores: "boards2027_cc_daily_pyq_scores_v1",
 } as const;
 
 export const DEFAULT_SETTINGS: CommandSettings = {
@@ -27,6 +29,8 @@ export const DEFAULT_SETTINGS: CommandSettings = {
   playbackSpeed: 1,
   dailyFocusGoalMinutes: 120,
   pomodoroMinutes: 25,
+  slot1Preference: "morning",
+  pyqTargetPercent: 95,
 };
 
 function readJson<T>(key: string, fallback: T): T {
@@ -93,6 +97,11 @@ export const commandStorage = {
         typeof s.pomodoroMinutes === "number" && s.pomodoroMinutes >= 5
           ? s.pomodoroMinutes
           : DEFAULT_SETTINGS.pomodoroMinutes,
+      slot1Preference: s.slot1Preference === "night" ? "night" : "morning",
+      pyqTargetPercent:
+        typeof s.pyqTargetPercent === "number" && s.pyqTargetPercent >= 50 && s.pyqTargetPercent <= 100
+          ? s.pyqTargetPercent
+          : 95,
     };
   },
   saveSettings: (settings: CommandSettings) => writeJson(KEYS.settings, settings),
@@ -106,6 +115,10 @@ export const commandStorage = {
     };
   },
   saveBoardLabProgress: (progress: BoardLabProgress) => writeJson(KEYS.boardlab, progress),
+
+  loadDailyPyqScores: (): DailyPyqScoreLog[] =>
+    readJson<DailyPyqScoreLog[]>(KEYS.dailyPyqScores, []),
+  saveDailyPyqScores: (scores: DailyPyqScoreLog[]) => writeJson(KEYS.dailyPyqScores, scores),
 
   resetAll: () => {
     Object.values(KEYS).forEach((k) => {
@@ -163,6 +176,7 @@ export const commandStorage = {
                   : [],
               }
             : undefined,
+        dailyPyqScores: Array.isArray(obj.dailyPyqScores) ? obj.dailyPyqScores : [],
       },
     };
   },

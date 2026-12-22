@@ -8,6 +8,7 @@ import {
   Layers,
   MapPin,
   PlaySquare,
+  Sparkles,
   Timer,
 } from "lucide-react";
 import type { CommandTabId } from "../../types/command";
@@ -38,8 +39,10 @@ interface TopCommandBarProps {
   xp: number;
   timerSecondsLeft: number;
   timerRunning: boolean;
+  chatOpen?: boolean;
   onSelectTab: (id: CommandTabId) => void;
   onOpenTimerModal: () => void;
+  onOpenChatbot: () => void;
 }
 
 export const TopCommandBar: React.FC<TopCommandBarProps> = ({
@@ -47,15 +50,17 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   xp,
   timerSecondsLeft,
   timerRunning,
+  chatOpen = false,
   onSelectTab,
   onOpenTimerModal,
+  onOpenChatbot,
 }) => {
   const levelInfo = computeLevelFromXp(xp);
   const [iconError, setIconError] = useState(false);
 
   return (
     <header className="no-print sticky top-0 z-40 w-full border-b border-white/[0.08] bg-[#0A0B0F]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:h-16 lg:flex-nowrap lg:gap-6 lg:py-0">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 lg:h-16 lg:flex-nowrap lg:gap-3 lg:py-0">
         {/* Left: Brand Icon + Title + Compact Global Level/XP */}
         <div className="flex shrink-0 items-center gap-3">
           <button
@@ -118,14 +123,28 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
           })}
         </nav>
 
-        {/* Right: Single Compact Live Focus Timer Action + Install Prompt */}
+        {/* Right: AI Study Tutor + Live Focus Timer + Install Prompt */}
         <div className="order-2 flex shrink-0 items-center gap-2 lg:order-3">
           <PWAInstallButton compact />
           <button
             type="button"
+            onClick={onOpenChatbot}
+            aria-label="Open AI Study Tutor"
+            data-testid="open-chatbot-btn"
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
+              chatOpen
+                ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0F]"
+                : "border-[#D4AF37]/40 bg-[#12141C] text-[#D4AF37] hover:bg-[#D4AF37]/15"
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span>AI Tutor</span>
+          </button>
+          <button
+            type="button"
             onClick={onOpenTimerModal}
             aria-label="Open focus timer"
-            className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg border px-3 py-1.5 font-mono-data text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono-data text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
               timerRunning
                 ? "border-[#10B981]/50 bg-[#10B981]/15 text-[#10B981]"
                 : "border-white/[0.12] bg-[#12141C] text-[#F4F5F7] hover:border-[#D4AF37]/50 hover:text-[#D4AF37]"

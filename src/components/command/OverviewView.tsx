@@ -6,7 +6,9 @@ import {
   Circle,
   Clock,
   Flame,
+  Moon,
   ShieldCheck,
+  Sun,
   Timer,
 } from "lucide-react";
 import {
@@ -14,11 +16,14 @@ import {
   SUBJECT_MAP,
   type AchievementUnlockLog,
   type BoardsSubjectId,
+  type CommandChapter,
   type CommandProgressStats,
   type CommandTabId,
   type FocusSessionLog,
   type PlannerDay,
+  type PlannerTask,
   type PyqAttempt,
+  type PyqQuestion,
 } from "../../types/command";
 import {
   computeAllExamCountdowns,
@@ -32,6 +37,12 @@ import {
   computeLevelFromXp,
   computeStudyStreakDays,
 } from "../../utils/commandXp";
+import {
+  buildDayWisePyqSchedule,
+  getAttachedPyqsForTask,
+  getDayWisePaperForDate,
+  getPaperCompletionStats,
+} from "../../utils/dayWisePyqPaper";
 
 interface OverviewViewProps {
   xp: number;
@@ -39,6 +50,8 @@ interface OverviewViewProps {
   watchedTopicIds: string[];
   totalTopics: number;
   dueCardsCount: number;
+  pyqQuestions: PyqQuestion[];
+  chapters: CommandChapter[];
   pyqAttempts: PyqAttempt[];
   plannerDays: PlannerDay[];
   focusSessions: FocusSessionLog[];
@@ -52,6 +65,8 @@ interface OverviewViewProps {
   onNavigate: (tab: CommandTabId) => void;
   onTogglePlannerTask: (date: string, taskId: string) => void;
   onJumpToSubjectExplainer: (subjectId: BoardsSubjectId) => void;
+  onOpenPyqTask: (task: PlannerTask) => void;
+  onOpenDayPaper: (date: string) => void;
   onOpenTimerModal: () => void;
   onQuickToggleTimer: () => void;
   onShowOpening?: () => void;
@@ -63,6 +78,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   watchedTopicIds,
   totalTopics,
   dueCardsCount,
+  pyqQuestions,
+  chapters,
   pyqAttempts,
   plannerDays,
   focusSessions,
@@ -76,6 +93,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onNavigate,
   onTogglePlannerTask,
   onJumpToSubjectExplainer,
+  onOpenPyqTask,
+  onOpenDayPaper,
   onOpenTimerModal,
   onQuickToggleTimer,
   onShowOpening,
@@ -84,6 +103,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const countdowns = computeAllExamCountdowns(todayIso);
   const levelInfo = computeLevelFromXp(xp);
   const streakDays = computeStudyStreakDays(focusSessions, todayIso);
+
+  const dayPaperSchedule = React.useMemo(
+    () => buildDayWisePyqSchedule(pyqQuestions),
+    [pyqQuestions]
+  );
+  const solvedPyqIds = React.useMemo(
+    () => new Set(pyqAttempts.map((a) => a.questionId)),
+    [pyqAttempts]
+  );
 
   const todayMinutes = focusSessions
     .filter((s) => s.dateIso === todayIso)
@@ -97,6 +125,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     plannerDays.find((d) => d.date >= todayIso && d.tasks.some((t) => !t.completed)) ??
     plannerDays.find((d) => d.tasks.some((t) => !t.completed)) ??
     plannerDays[0];
+
+  const nextDayPaper = nextDay ? getDayWisePaperForDate(dayPaperSchedule, nextDay.date) : undefined;
+  const nextDayPaperStats = nextDayPaper
+    ? getPaperCompletionStats(nextDayPaper, solvedPyqIds)
+    : undefined;
 
   const subjectMasteryRows = SUBJECT_CONFIGS.map((cfg) => {
     const prefix = `${cfg.id}-`;
@@ -336,43 +369,107 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <ul className="mt-4 space-y-2.5">
               {nextDay?.tasks.map((task) => {
                 const cfg = SUBJECT_MAP[task.subjectId];
+                const isMorning = task.slot === "morning";
+                const isEvening = task.slot === "evening";
+                const attachedQs =
+                  task.kind === "pyq"
+                    ? getAttachedPyqsForTask(task, pyqQuestions, chapters)
+                    : [];
+                const attachedSolved = attachedQs.filter((q) => solvedPyqIds.has(q.id)).length;
                 return (
                   <li key={task.id}>
-                    <button
-                      type="button"
-                      onClick={() => onTogglePlannerTask(nextDay.date, task.id)}
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                    <div
+                      className={`flex w-full items-center gap-2 rounded-xl border p-3 transition-colors ${
                         task.completed
                           ? "border-[#10B981]/30 bg-[#10B981]/10"
                           : "border-white/[0.08] bg-[#191C27] hover:border-[#D4AF37]/40"
                       }`}
                     >
-                      {task.completed ? (
-                        <CheckCircle2 className="h-5 w-5 shrink-0 text-[#10B981]" />
-                      ) : (
-                        <Circle className="h-5 w-5 shrink-0 text-[#9BA1B0]" />
-                      )}
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className={`truncate text-sm font-semibold ${
-                            task.completed ? "text-[#10B981] line-through" : "text-[#F4F5F7]"
-                          }`}
+                      <button
+                        type="button"
+                        onClick={() => onTogglePlannerTask(nextDay.date, task.id)}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left cursor-pointer"
+                      >
+                        {task.completed ? (
+                          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#10B981]" />
+                        ) : (
+                          <Circle className="h-5 w-5 shrink-0 text-[#9BA1B0]" />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {isMorning && (
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#F59E0B]/35 bg-[#F59E0B]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
+                                <Sun className="h-3 w-3" aria-hidden="true" />
+                                Morning
+                              </span>
+                            )}
+                            {isEvening && (
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded border border-[#818CF8]/35 bg-[#818CF8]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#C7D2FE]">
+                                <Moon className="h-3 w-3" aria-hidden="true" />
+                                Evening
+                              </span>
+                            )}
+                            <p
+                              className={`truncate text-sm font-semibold ${
+                                task.completed ? "text-[#10B981] line-through" : "text-[#F4F5F7]"
+                              }`}
+                            >
+                              {isMorning || isEvening
+                                ? task.title.replace(/^(Morning|Evening) PYQ(?:\s*\([^)]+\))?\s*·\s*/i, "")
+                                : task.title}
+                            </p>
+                          </div>
+                          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#9BA1B0]">
+                            <span style={{ color: cfg.accentHex }}>{cfg.name} ({cfg.code})</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="capitalize">{task.kind === "pyq" ? "PYQ" : task.kind}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono-data">{task.durationMinutes}m</span>
+                            {attachedQs.length > 0 && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span className="font-mono-data text-[#D4AF37]">
+                                  {attachedSolved}/{attachedQs.length} attached
+                                </span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                      </button>
+                      {task.kind === "pyq" && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenPyqTask(task)}
+                          className="shrink-0 min-h-[32px] rounded-lg border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 text-[11px] font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/20 cursor-pointer whitespace-nowrap"
                         >
-                          {task.title}
-                        </p>
-                        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#9BA1B0]">
-                          <span style={{ color: cfg.accentHex }}>{cfg.name} ({cfg.code})</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="capitalize">{task.kind}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono-data">{task.durationMinutes}m</span>
-                        </p>
-                      </div>
-                    </button>
+                          Practice ({attachedQs.length})
+                        </button>
+                      )}
+                    </div>
                   </li>
                 );
               })}
             </ul>
+
+            {nextDay && nextDayPaper && nextDayPaperStats && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[#D4AF37]/25 bg-[#12141C] px-3.5 py-2.5">
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono-data text-[10px] font-bold uppercase tracking-wide text-[#D4AF37]">
+                    Attached Day {nextDayPaper.dayNumber} Paper · {nextDayPaperStats.solved}/{nextDayPaperStats.total} Solved
+                  </p>
+                  <p className="truncate text-xs font-semibold text-[#F4F5F7]">
+                    {nextDayPaper.paperTitle} ({nextDayPaper.totalMarks} Marks)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenDayPaper(nextDay.date)}
+                  className="shrink-0 min-h-[32px] rounded-lg bg-[#D4AF37] px-3 text-[11px] font-bold text-[#0A0B0F] hover:bg-[#E2BF4E] cursor-pointer whitespace-nowrap"
+                >
+                  Open Paper
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3.5">

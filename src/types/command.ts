@@ -7,6 +7,7 @@ export type CommandTabId =
   | "mindmaps"
   | "flashcards"
   | "pyq"
+  | "dailysolver"
   | "boardlab"
   | "vault";
 
@@ -232,12 +233,16 @@ export interface PyqAttempt {
 
 export type PlannerTaskKind = "learn" | "mindmap" | "flashcards" | "pyq" | "revision";
 
+export type PlannerTaskSlot = "morning" | "evening";
+
 export interface PlannerTask {
   id: string;
   subjectId: BoardsSubjectId;
   chapterId?: string;
   title: string;
   kind: PlannerTaskKind;
+  slot?: PlannerTaskSlot;
+  attachedPyqIds?: string[];
   durationMinutes: number;
   completed: boolean;
 }
@@ -302,11 +307,43 @@ export interface VaultPdfRecord {
   mimeType: string;
 }
 
+export type DailyPyqTargetMode = "full-3hr" | "2-pyq-drill";
+
+export interface DailyPyqScoreLog {
+  id: string;
+  slotDate?: string;
+  subjectId: BoardsSubjectId;
+  paperCode: string;
+  filename?: string;
+  marksObtained: number;
+  maxMarks: number;
+  percentage: number;
+  timeTakenMinutes: number;
+  targetMode: DailyPyqTargetMode;
+  weakChapters: string[];
+  mistakesNote: string;
+  loggedAt: string; // ISO
+}
+
+export interface DailyPyqPdfRecord {
+  slotKey: string; // e.g. "2026-12-18::set1" or "2026-12-18::set2"
+  date: string;
+  setNumber: 1 | 2 | 3;
+  subjectId: BoardsSubjectId;
+  fileName: string;
+  sizeBytes: number;
+  mimeType: string;
+  dataBase64: string;
+  addedAt: string;
+}
+
 export interface CommandSettings {
   preferredModel: KoreModelChoice;
   playbackSpeed: 0.75 | 1 | 1.25 | 1.5;
   dailyFocusGoalMinutes: number;
   pomodoroMinutes: number;
+  slot1Preference?: "morning" | "night";
+  pyqTargetPercent?: number;
 }
 
 export interface BoardLabProgress {
@@ -330,4 +367,5 @@ export interface CommandBackupPayload {
   settings: CommandSettings;
   customTopics: TopicJsonSchema[];
   boardLabProgress?: BoardLabProgress;
+  dailyPyqScores?: DailyPyqScoreLog[];
 }

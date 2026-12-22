@@ -62,19 +62,86 @@ export function validatePlannerNoConflict(days: PlannerDay[]): {
   return { valid: conflictDates.length === 0, conflictDates };
 }
 
-function getPhaseLabel(iso: string): string {
-  if (iso <= "2027-01-13") return "Pre-Board 2 Sprint";
-  if (iso <= "2027-02-17") return "Core Revision Block";
-  if (iso <= "2027-02-25") return "PE & Geography Boards";
-  if (iso <= "2027-03-05") return "English Elective Board";
-  if (iso <= "2027-03-19") return "Political Science Final";
-  return "History Grand Finale";
+export const PLAN_START_ISO = "2027-01-01";
+export const PLAN_END_ISO = "2027-03-27";
+
+export function getPhaseLabel(iso: string): string {
+  if (iso <= "2027-01-04") {
+    return "Phase 1 · Pre-Board 2 Revision & Daily PYQ Sprint";
+  }
+  if (iso <= "2027-01-13") {
+    return "Phase 2 · Pre-Board 2 Exam Window";
+  }
+  return "Phase 3 · Final Board Exam & Gap-Day Revision";
+}
+
+function pickSecondarySubject(date: string, idx: number, humPrimary: BoardsSubjectId): BoardsSubjectId {
+  if (date <= "2027-02-18") {
+    const cycle: BoardsSubjectId[] = ["geography", "pe", "english"];
+    return cycle[idx % cycle.length];
+  }
+  if (date <= "2027-02-25") {
+    return idx % 2 === 0 ? "geography" : "english";
+  }
+  if (date <= "2027-03-05") {
+    return "english";
+  }
+  return humPrimary;
+}
+
+export type AttachedPyqResolver = (
+  subjectId: BoardsSubjectId,
+  chapterId: string | undefined,
+  title: string
+) => string[];
+
+function buildDailyPyqTasks(
+  date: string,
+  primarySubject: BoardsSubjectId,
+  secondarySubject: BoardsSubjectId,
+  primaryTitle: string,
+  secondaryTitle: string,
+  primaryChapterId?: string,
+  secondaryChapterId?: string,
+  resolveAttachedPyqIds?: AttachedPyqResolver
+): { morning: PlannerTask; evening: PlannerTask } {
+  const sameSubject = primarySubject === secondarySubject;
+  const morningIds = resolveAttachedPyqIds?.(primarySubject, primaryChapterId, primaryTitle);
+  const eveningIds = resolveAttachedPyqIds?.(secondarySubject, secondaryChapterId, secondaryTitle);
+  const morning: PlannerTask = {
+    id: `${date}-${primarySubject}-pyq-morning`,
+    subjectId: primarySubject,
+    chapterId: primaryChapterId,
+    title: sameSubject
+      ? `Morning PYQ (MCQs) · ${primaryTitle}`
+      : `Morning PYQ · ${primaryTitle}`,
+    kind: "pyq",
+    slot: "morning",
+    ...(morningIds && morningIds.length > 0 ? { attachedPyqIds: morningIds } : {}),
+    durationMinutes: 30,
+    completed: false,
+  };
+  const evening: PlannerTask = {
+    id: `${date}-${secondarySubject}-pyq-evening`,
+    subjectId: secondarySubject,
+    chapterId: secondaryChapterId,
+    title: sameSubject
+      ? `Evening PYQ (Blueprints) · ${secondaryTitle}`
+      : `Evening PYQ · ${secondaryTitle}`,
+    kind: "pyq",
+    slot: "evening",
+    ...(eveningIds && eveningIds.length > 0 ? { attachedPyqIds: eveningIds } : {}),
+    durationMinutes: 30,
+    completed: false,
+  };
+  return { morning, evening };
 }
 
 export function generateStudyPlan2027(
   chapters: PlannerChapterSeed[],
-  startIso = "2027-01-01",
-  endIso = "2027-03-27"
+  startIso = PLAN_START_ISO,
+  endIso = PLAN_END_ISO,
+  resolveAttachedPyqIds?: AttachedPyqResolver
 ): PlannerDay[] {
   const dates = enumerateDateRangeIso(startIso, endIso);
   const bySubject: Record<BoardsSubjectId, PlannerChapterSeed[]> = {
@@ -104,47 +171,146 @@ export function generateStudyPlan2027(
   };
 
   return dates.map((date, idx) => {
-    const tasks: PlannerTask[] = [];
     const phase = getPhaseLabel(date);
 
     // STRICT ALTERNATION: History (027) on even days, Pol Sci (028) on odd days. Never same day!
     const humPrimary: BoardsSubjectId = idx % 2 === 0 ? "history" : "polsci";
     const humChapter = nextChapter(humPrimary);
 
-    tasks.push({
-      id: `${date}-${humPrimary}-1`,
-      subjectId: humPrimary,
-      chapterId: humChapter.chapterId,
-      title: humChapter.title,
-      kind: date > "2027-02-15" ? "pyq" : "learn",
-      durationMinutes: 75,
-      completed: false,
-    });
-
     // Secondary subject rotated by exam urgency
-    let secondary: BoardsSubjectId;
-    if (date <= "2027-02-18") {
-      const cycle: BoardsSubjectId[] = ["geography", "pe", "english"];
-      secondary = cycle[idx % cycle.length];
-    } else if (date <= "2027-02-25") {
-      secondary = idx % 2 === 0 ? "geography" : "english";
-    } else if (date <= "2027-03-05") {
-      secondary = "english";
-    } else {
-      secondary = humPrimary;
-    }
-
+    const secondary = pickSecondarySubject(date, idx, humPrimary);
     const secChapter = nextChapter(secondary);
-    tasks.push({
-      id: `${date}-${secondary}-2`,
-      subjectId: secondary,
-      chapterId: secChapter.chapterId,
-      title: secChapter.title,
-      kind: idx % 3 === 0 ? "mindmap" : idx % 3 === 1 ? "flashcards" : "revision",
-      durationMinutes: 50,
-      completed: false,
-    });
+
+    const { morning, evening } = buildDailyPyqTasks(
+      date,
+      humPrimary,
+      secondary,
+      humChapter.title,
+      secChapter.title,
+      humChapter.chapterId,
+      secChapter.chapterId,
+      resolveAttachedPyqIds
+    );
+
+    const tasks: PlannerTask[] = [
+      morning,
+      {
+        id: `${date}-${humPrimary}-1`,
+        subjectId: humPrimary,
+        chapterId: humChapter.chapterId,
+        title: humChapter.title,
+        kind: date > "2027-02-15" ? "revision" : "learn",
+        durationMinutes: 75,
+        completed: false,
+      },
+      {
+        id: `${date}-${secondary}-2`,
+        subjectId: secondary,
+        chapterId: secChapter.chapterId,
+        title: secChapter.title,
+        kind: idx % 3 === 0 ? "mindmap" : idx % 3 === 1 ? "flashcards" : "revision",
+        durationMinutes: 50,
+        completed: false,
+      },
+      evening,
+    ];
 
     return { date, phase, tasks };
+  });
+}
+
+/**
+ * Idempotently upgrades existing saved plans so the schedule starts cleanly
+ * on Jan 1, 2027 (`2027-01-01` – `2027-03-27`, 86 days), drops any legacy
+ * pre-Jan-1 days, ensures every day has a morning and an evening PYQ task
+ * (with attached PYQ IDs when resolver is provided), and updates phase labels
+ * without losing user progress or violating the History / Political Science rule.
+ */
+export function ensureDailyPyqSlots(
+  days: PlannerDay[],
+  resolveAttachedPyqIds?: AttachedPyqResolver,
+  seedChapters?: PlannerChapterSeed[]
+): PlannerDay[] {
+  const validSubjects = new Set<BoardsSubjectId>([
+    "pe",
+    "geography",
+    "english",
+    "polsci",
+    "history",
+  ]);
+  let workingDays = days
+    .filter((d) => d && typeof d.date === "string" && d.date >= PLAN_START_ISO && d.date <= PLAN_END_ISO)
+    .map((d) => ({
+      ...d,
+      tasks: Array.isArray(d.tasks)
+        ? d.tasks.filter((t) => t && validSubjects.has(t.subjectId))
+        : [],
+    }));
+
+  if (seedChapters && seedChapters.length > 0) {
+    const canonical = generateStudyPlan2027(
+      seedChapters,
+      PLAN_START_ISO,
+      PLAN_END_ISO,
+      resolveAttachedPyqIds
+    );
+    const byDate = new Map(workingDays.map((d) => [d.date, d]));
+    workingDays = canonical.map((canonDay) => {
+      const savedDay = byDate.get(canonDay.date);
+      return savedDay && savedDay.tasks.length > 0 ? savedDay : canonDay;
+    });
+  }
+
+  return workingDays.map((day, idx) => {
+    const canonicalPhase = getPhaseLabel(day.date);
+    const hasMorningPyq = day.tasks.some((t) => t.kind === "pyq" && t.slot === "morning");
+    const hasEveningPyq = day.tasks.some((t) => t.kind === "pyq" && t.slot === "evening");
+
+    const existingPrimary = day.tasks.find(
+      (t) => t.subjectId === "history" || t.subjectId === "polsci"
+    );
+    const humPrimary: BoardsSubjectId =
+      existingPrimary?.subjectId ?? (idx % 2 === 0 ? "history" : "polsci");
+    const existingSecondary = day.tasks.find(
+      (t) => t.subjectId !== "history" && t.subjectId !== "polsci"
+    );
+    const secondary: BoardsSubjectId =
+      existingSecondary?.subjectId ?? pickSecondarySubject(day.date, idx, humPrimary);
+
+    const { morning, evening } = buildDailyPyqTasks(
+      day.date,
+      humPrimary,
+      secondary,
+      existingPrimary?.title ?? "Board PYQ Set",
+      existingSecondary?.title ?? "Board PYQ Set",
+      existingPrimary?.chapterId,
+      existingSecondary?.chapterId,
+      resolveAttachedPyqIds
+    );
+
+    let changed = day.phase !== canonicalPhase;
+    let nextTasks = [...day.tasks];
+    if (!hasMorningPyq) {
+      nextTasks.unshift(morning);
+      changed = true;
+    }
+    if (!hasEveningPyq) {
+      nextTasks.push(evening);
+      changed = true;
+    }
+
+    if (resolveAttachedPyqIds) {
+      nextTasks = nextTasks.map((t) => {
+        if (t.kind !== "pyq" || (t.attachedPyqIds && t.attachedPyqIds.length > 0)) {
+          return t;
+        }
+        const ids = resolveAttachedPyqIds(t.subjectId, t.chapterId, t.title);
+        if (ids.length === 0) return t;
+        changed = true;
+        return { ...t, attachedPyqIds: ids };
+      });
+    }
+
+    return changed ? { ...day, phase: canonicalPhase, tasks: nextTasks } : day;
   });
 }

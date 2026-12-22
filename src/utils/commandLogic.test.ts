@@ -8,6 +8,7 @@ import { GRAMMAR_CATEGORIES, GRAMMAR_EXERCISES } from "../data/boardLab/grammarP
 import { computeAllExamCountdowns, formatClockTimer } from "./commandDates";
 import {
   canAssignSubjectOnDay,
+  ensureDailyPyqSlots,
   generateStudyPlan2027,
   validatePlannerNoConflict,
 } from "./commandPlanner";
@@ -37,7 +38,7 @@ test("SUBJECT_CONFIGS has exact 5 CBSE 2027 board dates and codes", () => {
   assert.equal(formatClockTimer(1505), "25:05");
 });
 
-test("generateStudyPlan2027 spans Jan 1 to Mar 27 2027 with ZERO History + Pol Sci conflicts", () => {
+test("generateStudyPlan2027 spans Jan 1 2027 to Mar 27 2027 (86 days, 3 phases) with ZERO History + Pol Sci conflicts", () => {
   const plan = generateStudyPlan2027([
     { chapterId: "h1", subjectId: "history", title: "Theme 1" },
     { chapterId: "p1", subjectId: "polsci", title: "Pol 1" },
@@ -47,16 +48,99 @@ test("generateStudyPlan2027 spans Jan 1 to Mar 27 2027 with ZERO History + Pol S
   ]);
   assert.equal(plan.length, 86);
   assert.equal(plan[0].date, "2027-01-01");
+  assert.equal(plan[0].phase, "Phase 1 · Pre-Board 2 Revision & Daily PYQ Sprint");
+  const jan5 = plan.find((d) => d.date === "2027-01-05");
+  assert.equal(jan5?.phase, "Phase 2 · Pre-Board 2 Exam Window");
+  const jan14 = plan.find((d) => d.date === "2027-01-14");
+  assert.equal(jan14?.phase, "Phase 3 · Final Board Exam & Gap-Day Revision");
   assert.equal(plan[plan.length - 1].date, "2027-03-27");
   const check = validatePlannerNoConflict(plan);
   assert.equal(check.valid, true);
   assert.deepEqual(check.conflictDates, []);
+
+  // Every day must schedule 2 PYQ sessions: one morning and one evening
+  for (const day of plan) {
+    const morningPyqs = day.tasks.filter((t) => t.kind === "pyq" && t.slot === "morning");
+    const eveningPyqs = day.tasks.filter((t) => t.kind === "pyq" && t.slot === "evening");
+    assert.equal(morningPyqs.length, 1, `Expected 1 morning PYQ on ${day.date}`);
+    assert.equal(eveningPyqs.length, 1, `Expected 1 evening PYQ on ${day.date}`);
+    if (day.date <= "2027-03-05") {
+      assert.notEqual(
+        morningPyqs[0].subjectId,
+        eveningPyqs[0].subjectId,
+        `Expected 2 distinct PYQ subjects on ${day.date}`
+      );
+    }
+  }
 
   // Verify manual guard blocks Pol Sci on History day
   const blocked = canAssignSubjectOnDay(plan[0].tasks, "polsci");
   assert.equal(blocked.allowed, false);
   const allowed = canAssignSubjectOnDay(plan[0].tasks, "geography");
   assert.equal(allowed.allowed, true);
+});
+
+test("ensureDailyPyqSlots migrates legacy plans to start 1 Jan 2027 (86d) without losing Jan 1+ progress", () => {
+  const legacyPlan = [
+    {
+      date: "2026-12-22",
+      phase: "Legacy Dec Day",
+      tasks: [
+        {
+          id: "dec-old",
+          subjectId: "history" as const,
+          chapterId: "h1",
+          title: "Old Dec Task",
+          kind: "learn" as const,
+          durationMinutes: 60,
+          completed: true,
+        },
+      ],
+    },
+    {
+      date: "2027-01-01",
+      phase: "Pre-Board 2 Sprint",
+      tasks: [
+        {
+          id: "old-h1",
+          subjectId: "history" as const,
+          chapterId: "h1",
+          title: "Ch. 1: Bricks, Beads and Bones",
+          kind: "learn" as const,
+          durationMinutes: 75,
+          completed: true,
+        },
+        {
+          id: "old-g1",
+          subjectId: "geography" as const,
+          chapterId: "g1",
+          title: "Ch. 1: Human Geography",
+          kind: "mindmap" as const,
+          durationMinutes: 50,
+          completed: false,
+        },
+      ],
+    },
+  ];
+  const migrated = ensureDailyPyqSlots(legacyPlan, undefined, [
+    { chapterId: "h1", subjectId: "history", title: "Theme 1" },
+    { chapterId: "p1", subjectId: "polsci", title: "Pol 1" },
+  ]);
+  assert.equal(migrated.length, 86);
+  assert.equal(migrated[0].date, "2027-01-01");
+  assert.equal(migrated.some((d) => d.date < "2027-01-01"), false);
+  const jan1 = migrated.find((d) => d.date === "2027-01-01")!;
+  assert.equal(jan1.phase, "Phase 1 · Pre-Board 2 Revision & Daily PYQ Sprint");
+  assert.equal(jan1.tasks.length, 4);
+  assert.equal(jan1.tasks.filter((t) => t.kind === "pyq" && t.slot === "morning").length, 1);
+  assert.equal(jan1.tasks.filter((t) => t.kind === "pyq" && t.slot === "evening").length, 1);
+  assert.equal(jan1.tasks.find((t) => t.id === "old-h1")?.completed, true);
+  assert.equal(validatePlannerNoConflict(migrated).valid, true);
+
+  // Idempotent on second call
+  const twice = ensureDailyPyqSlots(migrated);
+  assert.equal(twice.length, 86);
+  assert.equal(twice.find((d) => d.date === "2027-01-01")?.tasks.length, 4);
 });
 
 test("validateAndNormalizeTopicJson accepts starter schema and rejects bad payloads", () => {

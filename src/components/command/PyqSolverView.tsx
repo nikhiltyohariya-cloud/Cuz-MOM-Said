@@ -4,23 +4,44 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Circle,
   Eye,
+  Moon,
   Printer,
   Search,
+  Sun,
   XCircle,
 } from "lucide-react";
 import {
   SUBJECT_CONFIGS,
   SUBJECT_MAP,
   type BoardsSubjectId,
+  type CommandChapter,
+  type PlannerDay,
   type PyqAttempt,
   type PyqQuestion,
   type PyqQuestionType,
 } from "../../types/command";
+import { formatShortWeekdayDate, getTodayIstIso } from "../../utils/commandDates";
+import {
+  buildDayWisePyqSchedule,
+  getAttachedPyqsForTask,
+  getDayWisePaperForDate,
+} from "../../utils/dayWisePyqPaper";
+import { DayWisePaperPanel } from "./DayWisePaperPanel";
 
 interface PyqSolverViewProps {
   questions: PyqQuestion[];
+  chapters: CommandChapter[];
   attempts: PyqAttempt[];
+  plannerDays: PlannerDay[];
+  presetSubjectId?: BoardsSubjectId | "all";
+  presetMode?: "practice" | "daywise";
+  presetDayDate?: string;
+  presetQuestionIds?: string[];
+  presetTaskLabel?: string;
+  presetNonce?: number;
+  onTogglePlannerTask: (date: string, taskId: string) => void;
   onRecordAttempt: (attempt: PyqAttempt) => void;
 }
 
@@ -28,17 +49,88 @@ const PAGE_SIZE = 20;
 
 export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
   questions,
+  chapters,
   attempts,
+  plannerDays,
+  presetSubjectId,
+  presetMode,
+  presetDayDate,
+  presetQuestionIds,
+  presetTaskLabel,
+  presetNonce,
+  onTogglePlannerTask,
   onRecordAttempt,
 }) => {
-  const [mode, setMode] = useState<"practice" | "analytics" | "print">("practice");
-  const [subjectFilter, setSubjectFilter] = useState<BoardsSubjectId | "all">("all");
+  const [mode, setMode] = useState<"practice" | "daywise" | "analytics" | "print">(
+    () => (presetNonce && presetNonce > 0 && presetMode ? presetMode : "practice")
+  );
+  const [subjectFilter, setSubjectFilter] = useState<BoardsSubjectId | "all">(
+    () => (presetNonce && presetNonce > 0 && presetSubjectId ? presetSubjectId : "all")
+  );
   const [typeFilter, setTypeFilter] = useState<PyqQuestionType | "all">("all");
   const [yearFilter, setYearFilter] = useState<string>("all");
   const [unattemptedOnly, setUnattemptedOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [focusedTaskIds, setFocusedTaskIds] = useState<string[] | null>(() =>
+    presetNonce && presetNonce > 0 && presetQuestionIds && presetQuestionIds.length > 0
+      ? presetQuestionIds
+      : null
+  );
+  const [focusedTaskLabel, setFocusedTaskLabel] = useState<string | null>(() =>
+    presetNonce && presetNonce > 0 && presetQuestionIds && presetQuestionIds.length > 0
+      ? presetTaskLabel ?? "Attached Session PYQs"
+      : null
+  );
+  const [dayPaperTarget, setDayPaperTarget] = useState<{ date: string; nonce: number } | null>(
+    () =>
+      presetNonce && presetNonce > 0 && presetMode === "daywise" && presetDayDate
+        ? { date: presetDayDate, nonce: presetNonce }
+        : null
+  );
   const [page, setPage] = useState(1);
   const [revealedBlueprints, setRevealedBlueprints] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!presetNonce || presetNonce <= 0) return;
+    if (presetMode === "daywise") {
+      setMode("daywise");
+      if (presetDayDate) {
+        setDayPaperTarget({ date: presetDayDate, nonce: presetNonce });
+      }
+      return;
+    }
+    setMode("practice");
+    if (presetSubjectId) setSubjectFilter(presetSubjectId);
+    if (presetQuestionIds && presetQuestionIds.length > 0) {
+      setFocusedTaskIds(presetQuestionIds);
+      setFocusedTaskLabel(presetTaskLabel ?? "Attached Session PYQs");
+    } else {
+      setFocusedTaskIds(null);
+      setFocusedTaskLabel(null);
+    }
+    setPage(1);
+  }, [presetSubjectId, presetMode, presetDayDate, presetQuestionIds, presetTaskLabel, presetNonce]);
+
+  const scheduledDay = useMemo(() => {
+    const todayIso = getTodayIstIso();
+    return (
+      plannerDays.find(
+        (d) =>
+          d.date >= todayIso &&
+          d.tasks.some((t) => t.kind === "pyq" && !t.completed)
+      ) ??
+      plannerDays.find((d) => d.tasks.some((t) => t.kind === "pyq" && !t.completed)) ??
+      plannerDays[0]
+    );
+  }, [plannerDays]);
+
+  const dailyPyqTasks = useMemo(() => {
+    if (!scheduledDay) return [];
+    const pyqs = scheduledDay.tasks.filter((t) => t.kind === "pyq");
+    const morning = pyqs.find((t) => t.slot === "morning");
+    const evening = pyqs.find((t) => t.slot === "evening");
+    return [morning, evening].filter((t): t is NonNullable<typeof t> => Boolean(t));
+  }, [scheduledDay]);
 
   // Hydrate latest attempt per question so answers persist across reloads
   const latestAttemptByQuestion = useMemo(() => {
@@ -65,9 +157,24 @@ export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
     return counts;
   }, [questions]);
 
+  const dayPaperSchedule = useMemo(
+    () => buildDayWisePyqSchedule(questions),
+    [questions]
+  );
+
+  const scheduledDayPaper = scheduledDay
+    ? getDayWisePaperForDate(dayPaperSchedule, scheduledDay.date)
+    : undefined;
+
+  const focusedIdSet = useMemo(
+    () => (focusedTaskIds ? new Set(focusedTaskIds) : null),
+    [focusedTaskIds]
+  );
+
   const filtered = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return questions.filter((q) => {
+      if (focusedIdSet && !focusedIdSet.has(q.id)) return false;
       if (subjectFilter !== "all" && q.subjectId !== subjectFilter) return false;
       if (typeFilter !== "all" && q.type !== typeFilter) return false;
       if (yearFilter !== "all" && q.year !== yearFilter) return false;
@@ -82,14 +189,14 @@ export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
       }
       return true;
     });
-  }, [questions, subjectFilter, typeFilter, yearFilter, unattemptedOnly, searchQuery, latestAttemptByQuestion]);
+  }, [questions, focusedIdSet, subjectFilter, typeFilter, yearFilter, unattemptedOnly, searchQuery, latestAttemptByQuestion]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
 
   useEffect(() => {
     setPage(1);
-  }, [subjectFilter, typeFilter, yearFilter, unattemptedOnly, searchQuery]);
+  }, [subjectFilter, typeFilter, yearFilter, unattemptedOnly, searchQuery, focusedTaskIds]);
 
   const paginated = useMemo(() => {
     const start = (safePage - 1) * PAGE_SIZE;
@@ -155,18 +262,25 @@ export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#12141C] p-1">
-            {(["practice", "analytics", "print"] as const).map((m) => (
+            {(
+              [
+                { id: "practice", label: "Practice" },
+                { id: "daywise", label: "Day-Wise Papers" },
+                { id: "analytics", label: "Analytics" },
+                { id: "print", label: "Print Bank" },
+              ] as const
+            ).map((m) => (
               <button
-                key={m}
+                key={m.id}
                 type="button"
-                onClick={() => setMode(m)}
-                className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold capitalize cursor-pointer ${
-                  mode === m
+                onClick={() => setMode(m.id)}
+                className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold cursor-pointer whitespace-nowrap ${
+                  mode === m.id
                     ? "bg-[#D4AF37] text-[#0A0B0F]"
                     : "text-[#9BA1B0] hover:text-[#F4F5F7]"
                 }`}
               >
-                {m === "print" ? "Print Paper" : m}
+                {m.label}
               </button>
             ))}
           </div>
@@ -184,13 +298,135 @@ export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
         </div>
       </div>
 
+      {/* Daily Morning & Evening PYQ Schedule Strip */}
+      {scheduledDay && dailyPyqTasks.length > 0 && (
+        <section
+          aria-label="Daily morning and evening PYQ sessions"
+          className="no-print cc-card rounded-2xl p-4"
+        >
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-bold text-[#F4F5F7]">
+                Daily 2-Subject PYQ Target · {formatShortWeekdayDate(scheduledDay.date)}
+              </h2>
+              {scheduledDayPaper && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDayPaperTarget({ date: scheduledDay.date, nonce: Date.now() });
+                    setMode("daywise");
+                  }}
+                  className="rounded-md border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-2 py-0.5 font-mono-data text-[10px] font-semibold text-[#D4AF37] hover:bg-[#D4AF37]/20 cursor-pointer whitespace-nowrap"
+                >
+                  Day {scheduledDayPaper.dayNumber} Paper: {SUBJECT_MAP[scheduledDayPaper.subjectId].shortName} · {scheduledDayPaper.yearLabel} →
+                </button>
+              )}
+            </div>
+            <span className="font-mono-data text-[11px] text-[#9BA1B0]">
+              {dailyPyqTasks.filter((t) => t.completed).length}/{dailyPyqTasks.length} completed · +25 XP each
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {dailyPyqTasks.map((task) => {
+              const cfg = SUBJECT_MAP[task.subjectId];
+              const isMorning = task.slot === "morning";
+              const attachedQs = getAttachedPyqsForTask(task, questions, chapters);
+              const attachedSolved = attachedQs.filter((q) => latestAttemptByQuestion.has(q.id)).length;
+              const cleanLabel = task.title.replace(/^(Morning|Evening) PYQ(?:\s*\([^)]+\))?\s*·\s*/i, "");
+              const active =
+                mode === "practice" &&
+                focusedTaskLabel === cleanLabel &&
+                subjectFilter === task.subjectId;
+              return (
+                <div
+                  key={task.id}
+                  className={`flex items-center gap-2.5 rounded-xl border p-3 transition-colors ${
+                    task.completed
+                      ? "border-[#10B981]/35 bg-[#10B981]/10"
+                      : active
+                      ? "border-[#D4AF37]/50 bg-[#191C27]"
+                      : "border-white/[0.08] bg-[#12141C]"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onTogglePlannerTask(scheduledDay.date, task.id)}
+                    aria-label={task.completed ? `Unmark ${task.title}` : `Mark ${task.title} complete`}
+                    className="shrink-0 cursor-pointer"
+                  >
+                    {task.completed ? (
+                      <CheckCircle2 className="h-5 w-5 text-[#10B981]" />
+                    ) : (
+                      <Circle className="h-5 w-5 text-[#9BA1B0] hover:text-[#D4AF37]" />
+                    )}
+                  </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      {isMorning ? (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-[#FCD34D]">
+                          <Sun className="h-3 w-3" aria-hidden="true" />
+                          Morning PYQ
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide text-[#C7D2FE]">
+                          <Moon className="h-3 w-3" aria-hidden="true" />
+                          Evening PYQ
+                        </span>
+                      )}
+                      <span className="font-mono-data text-[10px] text-[#9BA1B0]">
+                        · {task.durationMinutes}m ·{" "}
+                        <span className="text-[#D4AF37]">
+                          {attachedSolved}/{attachedQs.length} attached
+                        </span>
+                      </span>
+                    </div>
+                    <p
+                      className={`truncate text-xs font-semibold ${
+                        task.completed ? "text-[#10B981] line-through" : "text-[#F4F5F7]"
+                      }`}
+                    >
+                      <span style={{ color: task.completed ? undefined : cfg.accentHex }}>
+                        {cfg.name} ({cfg.code})
+                      </span>{" "}
+                      — {cleanLabel}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubjectFilter(task.subjectId);
+                      setFocusedTaskIds(attachedQs.map((q) => q.id));
+                      setFocusedTaskLabel(cleanLabel);
+                      setMode("practice");
+                      setPage(1);
+                    }}
+                    className={`shrink-0 min-h-[30px] rounded-lg px-2.5 text-[11px] font-semibold cursor-pointer whitespace-nowrap ${
+                      active
+                        ? "bg-[#D4AF37] text-[#0A0B0F]"
+                        : "border border-white/[0.1] bg-[#0A0B0F] text-[#F4F5F7] hover:border-[#D4AF37]/45"
+                    }`}
+                  >
+                    {active ? "Active" : `Focus (${attachedQs.length})`}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Subject Filters */}
-      <div className="no-print flex flex-wrap gap-1.5">
+      {mode !== "daywise" && (
+        <div className="no-print flex flex-wrap gap-1.5">
         <button
           type="button"
-          onClick={() => setSubjectFilter("all")}
+          onClick={() => {
+            setSubjectFilter("all");
+            setFocusedTaskIds(null);
+            setFocusedTaskLabel(null);
+          }}
           className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-            subjectFilter === "all"
+            subjectFilter === "all" && !focusedTaskIds
               ? "bg-[#F4F5F7] text-[#0A0B0F]"
               : "border border-white/[0.08] bg-[#12141C] text-[#9BA1B0] hover:text-[#F4F5F7]"
           }`}
@@ -201,9 +437,13 @@ export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
           <button
             key={cfg.id}
             type="button"
-            onClick={() => setSubjectFilter(cfg.id)}
+            onClick={() => {
+              setSubjectFilter(cfg.id);
+              setFocusedTaskIds(null);
+              setFocusedTaskLabel(null);
+            }}
             className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-              subjectFilter === cfg.id
+              subjectFilter === cfg.id && !focusedTaskIds
                 ? "border border-[#D4AF37]/45 bg-[#191C27] text-[#F4F5F7]"
                 : "border border-white/[0.08] bg-[#12141C] text-[#9BA1B0] hover:text-[#F4F5F7]"
             }`}
@@ -211,10 +451,29 @@ export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
             {cfg.shortName} ({subjectCounts[cfg.id] ?? 0})
           </button>
         ))}
-      </div>
+        </div>
+      )}
+
+      {mode !== "daywise" && mode !== "analytics" && focusedTaskIds && focusedTaskLabel && (
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3.5 py-2 text-xs">
+          <span className="font-semibold text-[#D4AF37]">
+            Attached Session PYQs: <span className="text-[#F4F5F7]">{focusedTaskLabel}</span> ({focusedTaskIds.length} Qs)
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setFocusedTaskIds(null);
+              setFocusedTaskLabel(null);
+            }}
+            className="rounded-md border border-[#D4AF37]/40 bg-[#0A0B0F] px-2.5 py-1 text-[11px] font-semibold text-[#F4F5F7] hover:border-[#D4AF37] cursor-pointer"
+          >
+            Show All Subject PYQs
+          </button>
+        </div>
+      )}
 
       {/* Secondary Search & Filter Bar */}
-      {mode !== "analytics" && (
+      {mode !== "analytics" && mode !== "daywise" && (
         <div className="no-print flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.08] bg-[#12141C] p-2.5">
           <div className="relative flex-1 min-w-[200px]">
             <Search
@@ -284,6 +543,22 @@ export const PyqSolverView: React.FC<PyqSolverViewProps> = ({
             {filtered.length} matched
           </span>
         </div>
+      )}
+
+      {mode === "daywise" && (
+        <DayWisePaperPanel
+          questions={questions}
+          latestAttemptByQuestion={latestAttemptByQuestion}
+          sessionAnswers={sessionAnswers}
+          revealedBlueprints={revealedBlueprints}
+          presetDayDate={dayPaperTarget?.date}
+          presetDayNonce={dayPaperTarget?.nonce}
+          onChooseOption={handleChooseOption}
+          onToggleBlueprint={(qId) =>
+            setRevealedBlueprints((prev) => ({ ...prev, [qId]: !prev[qId] }))
+          }
+          onSelfGradeBlueprint={handleSelfGradeBlueprint}
+        />
       )}
 
       {mode === "practice" && (

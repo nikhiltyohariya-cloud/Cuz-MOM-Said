@@ -23,7 +23,7 @@ import type {
   VaultPdfRecord,
 } from "./types/command";
 import { getTodayIstIso } from "./utils/commandDates";
-import { generateStudyPlan2027 } from "./utils/commandPlanner";
+import { ensureDailyPyqSlots, generateStudyPlan2027 } from "./utils/commandPlanner";
 import { getDeckStats, reviewFlashcard, type SrsGrade } from "./utils/commandSrs";
 import { commandStorage, DEFAULT_SETTINGS } from "./utils/commandStorage";
 import {
@@ -40,9 +40,17 @@ import {
   loadBundledAudioManifest,
   type BundledAudioManifest,
 } from "./utils/offlineAudioStore";
+import {
+  buildDayWisePyqSchedule,
+  getAttachedPyqsForTask,
+  getDayWisePaperForDate,
+  resolveAttachedPyqsForTopic,
+} from "./utils/dayWisePyqPaper";
+import type { ChatStudyContext } from "./utils/chatTutor";
 import { COMMAND_TABS, TopCommandBar } from "./components/command/TopCommandBar";
 import { OpeningPage } from "./components/command/OpeningPage";
 import { FocusTimerModal } from "./components/command/FocusTimerModal";
+import { StudyChatbotDrawer } from "./components/command/StudyChatbotDrawer";
 import { OverviewView } from "./components/command/OverviewView";
 import { PlannerView } from "./components/command/PlannerView";
 import { ChronoCanvasExplainer } from "./components/ChronoCanvasExplainer";
@@ -52,15 +60,36 @@ import { PyqSolverView } from "./components/command/PyqSolverView";
 import { BoardLabView } from "./components/command/BoardLabView";
 import { VaultView } from "./components/command/VaultView";
 
+function resolvePlanPyqIds(
+  subjectId: BoardsSubjectId,
+  chapterId: string | undefined,
+  title: string
+): string[] {
+  return resolveAttachedPyqsForTopic(
+    subjectId,
+    chapterId,
+    title,
+    BUILTIN_PYQ_BANK,
+    ALL_COMMAND_CHAPTERS
+  ).map((q) => q.id);
+}
+
+const PLAN_CHAPTER_SEEDS = ALL_COMMAND_CHAPTERS.map((ch) => ({
+  chapterId: ch.chapterId,
+  subjectId: ch.subjectId,
+  title: `Ch. ${ch.chapterNumber}: ${ch.title}`,
+}));
+
 function buildInitialPlan(): PlannerDay[] {
   const saved = commandStorage.loadPlannerDays();
-  if (saved && saved.length > 0) return saved;
+  if (saved && saved.length > 0) {
+    return ensureDailyPyqSlots(saved, resolvePlanPyqIds, PLAN_CHAPTER_SEEDS);
+  }
   return generateStudyPlan2027(
-    ALL_COMMAND_CHAPTERS.map((ch) => ({
-      chapterId: ch.chapterId,
-      subjectId: ch.subjectId,
-      title: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-    }))
+    PLAN_CHAPTER_SEEDS,
+    "2027-01-01",
+    "2027-03-27",
+    resolvePlanPyqIds
   );
 }
 
@@ -84,6 +113,14 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<CommandTabId>("overview");
   const [explainerPreset, setExplainerPreset] = useState<BoardsSubjectId | "all">("all");
   const [explainerPresetNonce, setExplainerPresetNonce] = useState(0);
+  const [pyqPreset, setPyqPreset] = useState<{
+    subjectId: BoardsSubjectId | "all";
+    mode?: "practice" | "daywise";
+    dayDate?: string;
+    questionIds?: string[];
+    taskLabel?: string;
+  }>({ subjectId: "all" });
+  const [pyqPresetNonce, setPyqPresetNonce] = useState(0);
   const [settings, setSettings] = useState<CommandSettings>(() => commandStorage.loadSettings());
   const [masteredChapterIds, setMasteredChapterIds] = useState<string[]>(() =>
     commandStorage.loadMasteredChapters()
@@ -114,7 +151,8 @@ export default function App() {
   const [vaultPdfs, setVaultPdfs] = useState<VaultPdfRecord[]>([]);
   const [bundledManifest, setBundledManifest] = useState<BundledAudioManifest | null>(null);
 
-  // Live Global Focus Timer state
+  // Live Global Focus Timer & AI Study Tutor state
+  const [chatOpen, setChatOpen] = useState(false);
   const [timerModalOpen, setTimerModalOpen] = useState(false);
   const [timerSubject, setTimerSubject] = useState<BoardsSubjectId>("history");
   const [timerDurationMinutes, setTimerDurationMinutes] = useState<number>(
@@ -371,7 +409,10 @@ export default function App() {
           chapterId: ch.chapterId,
           subjectId: ch.subjectId,
           title: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-        }))
+        })),
+        "2027-01-01",
+        "2027-03-27",
+        resolvePlanPyqIds
       )
     );
     showToast("Regenerated conflict-free Jan 1 – Mar 27, 2027 schedule.");
@@ -461,7 +502,9 @@ export default function App() {
       setWatchedTopicIds(p.watchedTopicIds);
       setFlashcardSrs(p.flashcardSrs);
       setPyqAttempts(p.pyqAttempts);
-      if (p.plannerDays.length > 0) setPlannerDays(p.plannerDays);
+      if (p.plannerDays.length > 0) {
+        setPlannerDays(ensureDailyPyqSlots(p.plannerDays, resolvePlanPyqIds, PLAN_CHAPTER_SEEDS));
+      }
       setFocusSessions(p.focusSessions);
       setXp(p.xp);
       setUnlockHistory(p.unlockHistory);
@@ -495,7 +538,10 @@ export default function App() {
           chapterId: ch.chapterId,
           subjectId: ch.subjectId,
           title: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-        }))
+        })),
+        "2027-01-01",
+        "2027-03-27",
+        resolvePlanPyqIds
       )
     );
     showToast("Local progress reset.");
@@ -505,6 +551,66 @@ export default function App() {
     () => new Set(pyqAttempts.map((a) => a.questionId)).size,
     [pyqAttempts]
   );
+
+  const dayWiseSchedule = useMemo(
+    () => buildDayWisePyqSchedule(BUILTIN_PYQ_BANK),
+    []
+  );
+
+  const chatStudyContext = useMemo<ChatStudyContext>(() => {
+    const todayIso = getTodayIstIso();
+    const targetDay =
+      plannerDays.find((d) => d.date >= todayIso && d.tasks.some((t) => !t.completed)) ??
+      plannerDays.find((d) => d.date >= todayIso) ??
+      plannerDays[0];
+    const dayPaper = targetDay ? getDayWisePaperForDate(dayWiseSchedule, targetDay.date) : undefined;
+    const morningTask = targetDay?.tasks.find((t) => t.slot === "morning" && t.kind === "pyq");
+    const eveningTask = targetDay?.tasks.find((t) => t.slot === "evening" && t.kind === "pyq");
+    const activeTabLabel = COMMAND_TABS.find((t) => t.id === activeTab)?.label ?? "Overview";
+
+    return {
+      activeTabLabel,
+      nextDayDate: targetDay?.date,
+      nextDayPaperTitle: dayPaper?.paperTitle,
+      morningTaskTitle: morningTask?.title,
+      eveningTaskTitle: eveningTask?.title,
+      masteredCount: masteredChapterIds.length,
+      totalChapters: ALL_COMMAND_CHAPTERS.length,
+      pyqSolvedCount: uniquePyqSolved,
+      totalPyqs: BUILTIN_PYQ_BANK.length,
+      dueCardsCount,
+    };
+  }, [
+    activeTab,
+    dayWiseSchedule,
+    dueCardsCount,
+    masteredChapterIds.length,
+    plannerDays,
+    uniquePyqSolved,
+  ]);
+
+  const openPyqForTask = useCallback((task: PlannerTask) => {
+    const attached = getAttachedPyqsForTask(task, BUILTIN_PYQ_BANK, ALL_COMMAND_CHAPTERS);
+    const cleanLabel = task.title.replace(/^(Morning|Evening) PYQ(?:\s*\([^)]+\))?\s*·\s*/i, "");
+    setPyqPreset({
+      subjectId: task.subjectId,
+      mode: "practice",
+      questionIds: attached.map((q) => q.id),
+      taskLabel: cleanLabel,
+    });
+    setPyqPresetNonce((n) => n + 1);
+    setActiveTab("pyq");
+  }, []);
+
+  const openDayWisePaper = useCallback((date: string) => {
+    setPyqPreset({
+      subjectId: "all",
+      mode: "daywise",
+      dayDate: date,
+    });
+    setPyqPresetNonce((n) => n + 1);
+    setActiveTab("pyq");
+  }, []);
 
   if (showOpening) {
     return (
@@ -525,8 +631,10 @@ export default function App() {
         xp={xp}
         timerSecondsLeft={timerSecondsLeft}
         timerRunning={timerRunning}
+        chatOpen={chatOpen}
         onSelectTab={setActiveTab}
         onOpenTimerModal={() => setTimerModalOpen(true)}
+        onOpenChatbot={() => setChatOpen((prev) => !prev)}
       />
 
       {activeTab === "explainer" ? (
@@ -547,6 +655,8 @@ export default function App() {
             watchedTopicIds={watchedTopicIds}
             totalTopics={allTopics.length}
             dueCardsCount={dueCardsCount}
+            pyqQuestions={BUILTIN_PYQ_BANK}
+            chapters={ALL_COMMAND_CHAPTERS}
             pyqAttempts={pyqAttempts}
             plannerDays={plannerDays}
             focusSessions={focusSessions}
@@ -564,6 +674,8 @@ export default function App() {
               setExplainerPresetNonce((n) => n + 1);
               setActiveTab("explainer");
             }}
+            onOpenPyqTask={openPyqForTask}
+            onOpenDayPaper={openDayWisePaper}
             onOpenTimerModal={() => setTimerModalOpen(true)}
             onQuickToggleTimer={() => setTimerRunning((r) => !r)}
             onShowOpening={() => setShowOpening(true)}
@@ -574,11 +686,16 @@ export default function App() {
           <PlannerView
             plannerDays={plannerDays}
             chapters={ALL_COMMAND_CHAPTERS}
+            pyqQuestions={BUILTIN_PYQ_BANK}
+            pyqAttempts={pyqAttempts}
             masteredChapterIds={masteredChapterIds}
             onToggleTask={handleTogglePlannerTask}
             onAddTask={handleAddPlannerTask}
             onRegeneratePlan={handleRegeneratePlan}
             onToggleChapterMastered={toggleChapterMastered}
+            onRecordPyqAttempt={handleRecordPyqAttempt}
+            onOpenPyqTask={openPyqForTask}
+            onOpenDayPaper={openDayWisePaper}
           />
         )}
 
@@ -601,7 +718,16 @@ export default function App() {
         {activeTab === "pyq" && (
           <PyqSolverView
             questions={BUILTIN_PYQ_BANK}
+            chapters={ALL_COMMAND_CHAPTERS}
             attempts={pyqAttempts}
+            plannerDays={plannerDays}
+            presetSubjectId={pyqPreset.subjectId}
+            presetMode={pyqPreset.mode}
+            presetDayDate={pyqPreset.dayDate}
+            presetQuestionIds={pyqPreset.questionIds}
+            presetTaskLabel={pyqPreset.taskLabel}
+            presetNonce={pyqPresetNonce}
+            onTogglePlannerTask={handleTogglePlannerTask}
             onRecordAttempt={handleRecordPyqAttempt}
           />
         )}
@@ -664,6 +790,12 @@ export default function App() {
           setTimerSecondsLeft(timerDurationMinutes * 60);
           setTimerModalOpen(false);
         }}
+      />
+
+      <StudyChatbotDrawer
+        open={chatOpen}
+        studyContext={chatStudyContext}
+        onClose={() => setChatOpen(false)}
       />
 
       {toast && (
