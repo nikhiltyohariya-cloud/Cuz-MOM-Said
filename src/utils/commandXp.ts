@@ -114,18 +114,6 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
     ],
   },
   {
-    id: "pyq-marksman",
-    title: "Board PYQ Tactician",
-    description: "Solve previous-year questions and 5/8-mark blueprints.",
-    statKey: "pyqSolved",
-    tiers: [
-      { tier: "Bronze", threshold: 3, xpBonus: 70 },
-      { tier: "Silver", threshold: 10, xpBonus: 160 },
-      { tier: "Gold", threshold: 20, xpBonus: 300 },
-      { tier: "Platinum", threshold: 40, xpBonus: 500 },
-    ],
-  },
-  {
     id: "vault-archivist",
     title: "Offline Vault Archivist",
     description: "Store Kore WAV voice clips or revision PDFs offline in IndexedDB.",
@@ -135,18 +123,6 @@ export const ACHIEVEMENT_DEFS: AchievementDef[] = [
       { tier: "Silver", threshold: 3, xpBonus: 140 },
       { tier: "Gold", threshold: 8, xpBonus: 260 },
       { tier: "Platinum", threshold: 15, xpBonus: 420 },
-    ],
-  },
-  {
-    id: "planner-disciplined",
-    title: "Zero-Conflict Strategist",
-    description: "Complete scheduled daily sessions in the 2027 study calendar.",
-    statKey: "plannerTasksDone",
-    tiers: [
-      { tier: "Bronze", threshold: 4, xpBonus: 60 },
-      { tier: "Silver", threshold: 20, xpBonus: 150 },
-      { tier: "Gold", threshold: 60, xpBonus: 320 },
-      { tier: "Platinum", threshold: 120, xpBonus: 550 },
     ],
   },
 ];

@@ -660,6 +660,96 @@ export const GEOGRAPHY_CHAPTERS: Chapter[] = [
           },
         },
       },
+      {
+        id: "geo7-highways-air-ocean",
+        number: 5,
+        title: "Highways, Pipelines, Air Routes & Ocean Trade",
+        subtitle: "Autobahns, Big Inch Pipelines, North Atlantic Sea Lane & Jet Corridors",
+        timeframe: "Global Multimodal Transport",
+        sceneKey: "geo-spatial",
+        hotspots: [
+          {
+            id: "hs-geo7-highways",
+            label: "Trans-Continental Highways & Pipelines",
+            x: 20,
+            y: 50,
+            dateOrPeriod: "Overland & Fluids",
+            keywords: ["Pan-American Highway", "Autobahn / Trans-Canadian", "Big Inch Pipeline (USA)", "Crude & Gas"],
+            primarySource: "NCERT Ch. 7 Modes of Transport Overview",
+            examSummary:
+              "Metalled highways allow uninterrupted 80-m wide traffic across continents (Trans-Canadian, Pan-American, Stuart Highway). Pipelines carry liquids and gases uninterruptedly—such as the famous 'Big Inch' pipeline carrying Gulf of Mexico petroleum to north-eastern USA.",
+            hinglishHook: "Roads = Door-to-door highways; Pipelines = 'Big Inch' (USA Gulf to NE) for continuous oil & gas!",
+          },
+          {
+            id: "hs-geo7-ocean-trunk",
+            label: "The Big Trunk Route (North Atlantic)",
+            x: 50,
+            y: 19,
+            dateOrPeriod: "Busiest Sea Corridor",
+            keywords: ["North Atlantic Sea Route", "1/4th Global Trade", "Cape of Good Hope Route", "Mediterranean–Indian Ocean"],
+            primarySource: "Global Maritime Traffic Corridors",
+            examSummary:
+              "The Northern Atlantic Sea Route connects North-Eastern USA and North-Western Europe—two industrially developed regions—accounting for one-fourth of the world's foreign trade and earning the title 'Big Trunk Route'.",
+            hinglishHook: "Big Trunk Route = North Atlantic (NE USA ↔ NW Europe) carrying 25% of world trade!",
+          },
+          {
+            id: "hs-geo7-air-routes",
+            label: "Intercontinental Air Network Nodes",
+            x: 80,
+            y: 49,
+            dateOrPeriod: "Fastest Mode",
+            keywords: ["35% Trade by Value", "Northern Hemisphere Hubs", "High-Value Perishables", "Time-Sensitive Logistics"],
+            primarySource: "Dense Air Corridors across N. America, Europe & Asia",
+            examSummary:
+              "Air transport is the fastest, costliest mode—preferred for high-value, light, and perishable cargo, crossing deserts, mountains, and oceans effortlessly. Over 60% of global airways serve the Northern Hemisphere (London, Paris, NYC, Tokyo, Dubai, Delhi).",
+            hinglishHook: "Air = Fastest for high-value light goods; dense hub triangle in USA–Europe–SE Asia!",
+          },
+        ],
+        narrationCues: [
+          {
+            id: "cue-geo7-9",
+            hotspotId: "hs-geo7-highways",
+            highlightTag: "Highways & Pipelines",
+            hinglishText:
+              "Rail aur canals ke alawa highways aur pipelines global trade ke backbone hain! USA ki 'Big Inch' pipeline oil aur gas non-stop transport karti hai.",
+          },
+          {
+            id: "cue-geo7-10",
+            hotspotId: "hs-geo7-ocean-trunk",
+            highlightTag: "Big Trunk Sea Route",
+            hinglishText:
+              "World ka sabse busy ocean corridor hai North Atlantic Sea Route — jise 'Big Trunk Route' kehte hain, kyunki yeh duniya ke 1/4th foreign trade ko handle karta hai!",
+          },
+          {
+            id: "cue-geo7-11",
+            hotspotId: "hs-geo7-air-routes",
+            highlightTag: "Global Air Corridors",
+            hinglishText:
+              "Aur high-value urgent goods ke liye Air transport best hai — Northern Hemisphere mein London, New York, Dubai aur Delhi major global air hubs hain!",
+          },
+        ],
+        examNotes: {
+          keyTerms: [
+            { term: "Big Trunk Route", definition: "Northern Atlantic sea lane linking NE USA and NW Europe, carrying ~25% of global foreign trade." },
+            { term: "Big Inch Pipeline", definition: "Famous US pipeline transporting petroleum from the Gulf of Mexico to industrial north-eastern states." },
+          ],
+          importantDates: [],
+          primarySources: ["NCERT Ch. 7 Global Transport Modes"],
+          hinglishRecallHook: "Highways + Big Inch Pipeline + Big Trunk (N. Atlantic 25% trade) + Dense Air Nodes!",
+          fiveMarkBlueprint: {
+            question: "Compare the strategic roles of Highways, Ocean Trunk Routes, Pipelines, and Air Transport in global commerce.",
+            intro: "Every transport mode offers distinct cost, speed, and cargo advantages across land, sea, and air.",
+            points: [
+              "Highways: Offer door-to-door flexibility via dense networks in North America and Europe (e.g., Trans-Canadian Highway).",
+              "Pipelines: Ensure continuous weather-proof flow of liquids and gases, exemplified by the US 'Big Inch' oil pipeline.",
+              "North Atlantic ('Big Trunk Route'): Connects industrialized US and Europe, handling one-fourth of world foreign trade.",
+              "Mediterranean–Indian Ocean Route: Shortened by the Suez Canal to serve Asia, Australia, and Europe.",
+              "Air Transport: Unmatched speed for light, high-value, and perishable cargo across impassable terrain.",
+            ],
+            conclusion: "Multimodal coordination integrates raw-material belts with global consumer hubs.",
+          },
+        },
+      },
     ],
   },
   {

@@ -355,4 +355,96 @@ export const HISTORY_THEME_4_TOPICS: Topic[] = [
       },
     },
   },
+  {
+    id: "t5-puranic-temples",
+    number: 5,
+    title: "Puranic Hinduism & Early Temple Architecture",
+    subtitle: "Vaishnavism, Shaivism, Garbhagriha, Shikhara & Kailashnatha Ellora",
+    timeframe: "c. 4th–8th Century CE",
+    sceneKey: "hist-archive",
+    hotspots: [
+      {
+        id: "hs-h4-puranic",
+        label: "Vaishnavism (10 Avatars) & Shaivism",
+        x: 20,
+        y: 31,
+        dateOrPeriod: "Bhakti & Puranas",
+        keywords: ["10 Avatars (Dashavatara)", "Linga Emblem", "Puranas (Simple Sanskrit)", "Vasudeva-Krishna"],
+        primarySource: "Puranic compilations accessible to women and Shudras",
+        examSummary:
+          "Alongside Mahayana Buddhism, Puranic Hinduism evolved around devotion (bhakti) to Vishnu (worshipped in ten avatars including Varaha) and Shiva (symbolised by the linga and human sculptures). Puranas were written in simple Sanskrit verse to be heard by women and Shudras.",
+        hinglishHook: "Vishnu = 10 Avatars (Varaha); Shiva = Linga; Puranas = Simple Sanskrit taaki women aur Shudras bhi sun sakein!",
+      },
+      {
+        id: "hs-h4-temples",
+        label: "Garbhagriha, Shikhara & Caves",
+        x: 50,
+        y: 31,
+        dateOrPeriod: "c. 4th–6th Century CE",
+        keywords: ["Garbhagriha (Sanctum)", "Shikhara (Tower)", "Deogarh Temple", "Barabar Caves (Ashoka)"],
+        primarySource: "Early Gupta stone temples at Deogarh (UP) & Barabar rock-cut caves (Bihar)",
+        examSummary:
+          "Early temples began as a small square room called the garbhagriha (housing the central deity) with a single doorway. Gradually, a tall tower—the shikhara—rose over the shrine, alongside assembly halls (mandapas), ornate pillars, and rock-cut caves starting from Ashoka's Barabar caves for Ajivikas.",
+        hinglishHook: "Garbhagriha = Central square room -> upar Shikhara tower + Mandapa halls; Barabar Caves = Ashoka for Ajivikas!",
+      },
+      {
+        id: "hs-h4-ellora",
+        label: "Kailashnatha Temple at Ellora",
+        x: 80,
+        y: 31,
+        dateOrPeriod: "c. 8th Century CE",
+        keywords: ["Single Rock Monolith", "Rashtrakuta Patronage", "Maharashtra", "Colonial Art Misreadings"],
+        primarySource: "Kailashnatha Temple inscription: 'Oh how did I make it!'",
+        examSummary:
+          "Culminating the rock-cut tradition, the 8th-century Kailashnatha Temple at Ellora (dedicated to Shiva) was carved top-down from a single cliff. Historians also note how 19th-century European scholars misread multi-armed Hindu/Buddhist sculptures until they linked them to Puranic texts.",
+        hinglishHook: "Ellora ka Kailashnatha = Ek single giant pahad ko upar se kaat kar banaya monolith temple!",
+      },
+    ],
+    narrationCues: [
+      {
+        id: "cue-h4-12",
+        hotspotId: "hs-h4-puranic",
+        highlightTag: "Puranic Hinduism",
+        hinglishText:
+          "Issi daur mein Puranic Hinduism grow hua — Vishnu ke das Avatars aur Shiva ke Linga symbol par bhakti focus hui, aur Puranas simple Sanskrit mein likhe gaye!",
+      },
+      {
+        id: "cue-h4-13",
+        hotspotId: "hs-h4-temples",
+        highlightTag: "Garbhagriha & Shikhara",
+        hinglishText:
+          "Early temples ek simple square room 'Garbhagriha' se shuru hue, phir unke upar tall Shikhara tower, pillars aur Mandapa halls jude — aur Ashoka ne Ajivikas ke liye Barabar caves banwayin!",
+      },
+      {
+        id: "cue-h4-14",
+        hotspotId: "hs-h4-ellora",
+        highlightTag: "Ellora Monolith",
+        hinglishText:
+          "Rock-cut engineering ka peak tha 8th century ka Kailashnatha Temple Ellora mein — poora temple ek single rock mountain ko top-down carve karke banaya gaya!",
+      },
+    ],
+    examNotes: {
+      keyTerms: [
+        { term: "Garbhagriha & Shikhara", definition: "Square inner sanctum housing the deity and the tall superstructure tower built above it." },
+        { term: "Barabar Caves", definition: "Rock-cut caves in Bihar hollowed out by Ashoka in the 3rd century BCE for Ajivika ascetics." },
+      ],
+      importantDates: [
+        { date: "c. 8th Century CE", event: "Carving of monolithic Kailashnatha Temple at Ellora" },
+      ],
+      primarySources: ["Deogarh Vishnu Temple sculptures", "Kailashnatha Temple, Ellora"],
+      hinglishRecallHook: "Vishnu 10 Avatars + Garbhagriha/Shikhara + Barabar (Ashoka) + Kailashnatha (Ellora single rock)!",
+      fiveMarkBlueprint: {
+        question: "Trace the growth of Puranic Hinduism and the architectural evolution of early Indian temples.",
+        intro: "Between the 4th and 8th centuries CE, devotional traditions transformed both religious texts and sacred stone architecture.",
+        points: [
+          "Vaishnavism & Dashavatara: Worship of Vishnu's ten avatars strengthened personal bhakti and assimilated regional deities.",
+          "Shaivism & Puranas: Shiva was revered through the linga and iconography, with Puranas composed in accessible Sanskrit.",
+          "Temple Core (Garbhagriha): Early shrines were simple square chambers housing the main image.",
+          "Shikhara & Mandapa: Taller spires (shikhara), walls, and assembly halls evolved by the 5th–6th centuries CE (e.g., Deogarh).",
+          "Rock-Cut Climax: Starting from Ashoka's Barabar caves for Ajivikas, rock-cut art peaked in the monolithic Kailashnatha Temple at Ellora.",
+        ],
+        conclusion: "Early temple architecture visually united sculptural storytelling with evolving Puranic devotion.",
+      },
+    },
+  },
 ];

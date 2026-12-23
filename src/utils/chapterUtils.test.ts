@@ -131,3 +131,63 @@ test("getDeclinePhaseFromProgress and getCueIndexForHotspot map states cleanly",
   assert.equal(getCueIndexForHotspot(topic2, "nonexistent"), -1);
 });
 
+test("every NCERT chapter covers all sub-topics with unique IDs and valid cue-to-hotspot refs", () => {
+  const seenTopicIds = new Set<string>();
+  const bespokeChapterIds = new Set([
+    "ch-1", "ch-4",
+    "ps-1", "ps-8",
+    "geo-3", "geo-7",
+    "eng-1", "eng-6",
+    "pe-1", "pe-3",
+  ]);
+  const expectedMinTopics: Record<string, number> = {
+    "ch-1": 7,
+    "ch-4": 5,
+    "ps-1": 6,
+    "ps-8": 4,
+    "geo-3": 4,
+    "geo-7": 5,
+    "eng-1": 4,
+    "eng-6": 4,
+    "pe-1": 4,
+    "pe-3": 5,
+  };
+
+  let totalTopics = 0;
+  for (const chapter of ALL_SYLLABUS_CHAPTERS) {
+    const minTopics = expectedMinTopics[chapter.id] ?? (bespokeChapterIds.has(chapter.id) ? 3 : 9);
+    assert.ok(
+      chapter.topics.length >= minTopics,
+      `${chapter.id} (${chapter.title}) expected >= ${minTopics} topics, got ${chapter.topics.length}`
+    );
+
+    for (const topic of chapter.topics) {
+      totalTopics += 1;
+      assert.equal(
+        seenTopicIds.has(topic.id),
+        false,
+        `Duplicate topic ID ${topic.id} in ${chapter.id}`
+      );
+      seenTopicIds.add(topic.id);
+
+      const hotspotIds = new Set(topic.hotspots.map((hs) => hs.id));
+      for (const hs of topic.hotspots) {
+        assert.ok(
+          hs.x >= 5 && hs.x <= 95 && hs.y >= 5 && hs.y <= 95,
+          `Out-of-bounds hotspot (${hs.x}, ${hs.y}) in ${chapter.id}/${topic.id}`
+        );
+      }
+      for (const cue of topic.narrationCues) {
+        assert.ok(
+          hotspotIds.has(cue.hotspotId),
+          `Broken cue hotspotId "${cue.hotspotId}" in ${chapter.id}/${topic.id}`
+        );
+      }
+    }
+  }
+
+  // 71 chapters with granular topic-by-topic coverage should exceed 580 total explainer topics
+  assert.ok(totalTopics >= 580, `Expected >= 580 total explainer topics, got ${totalTopics}`);
+});
+
+

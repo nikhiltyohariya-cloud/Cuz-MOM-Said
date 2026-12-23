@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Film, FileJson, MonitorPlay, MousePointerClick } from "lucide-react";
+import { CheckCircle2, ChevronDown, Film, FileJson, ListChecks, MonitorPlay, MousePointerClick } from "lucide-react";
 import { ALL_SYLLABUS_CHAPTERS } from "../data/syllabus";
 import { useNarrationPlayer } from "../hooks/useNarrationPlayer";
 import type {
@@ -130,6 +130,7 @@ export function ChronoCanvasExplainer({
   const [isAddChapterOpen, setIsAddChapterOpen] = useState(false);
   const [isOfflineAudioOpen, setIsOfflineAudioOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [isTopicMenuOpen, setIsTopicMenuOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const stageContainerRef = useRef<HTMLDivElement | null>(null);
@@ -265,6 +266,7 @@ export function ChronoCanvasExplainer({
         },
       }));
       setActiveHotspotId(null);
+      setIsTopicMenuOpen(false);
     },
     [activeChapter.id]
   );
@@ -593,13 +595,97 @@ export function ChronoCanvasExplainer({
         onToggleNotes={() => setIsNotesOpen((o) => !o)}
       />
 
-      {/* Compact Stage Header Strip: Topic Title + Video/Interactive Switch + JSON/Export */}
+      {/* Compact Stage Header Strip: Topic Title + Chapter Topics Popover + Video/Interactive Switch */}
       {activeTopic && (
-        <div className="z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2c221e]/10 bg-[#f5efe2] px-3 py-1.5 sm:px-5">
+        <div className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#2c221e]/10 bg-[#f5efe2] px-3 py-1.5 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="font-mono-archival shrink-0 rounded bg-[#2c221e] px-1.5 py-0.5 text-[11px] font-semibold text-[#faf6ed]">
-              {activeTopic.number}/{activeChapter.topics.length}
-            </span>
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsTopicMenuOpen((o) => !o)}
+                aria-expanded={isTopicMenuOpen}
+                aria-haspopup="listbox"
+                data-testid="chapter-topics-menu-btn"
+                className="inline-flex items-center gap-1 rounded bg-[#2c221e] px-2 py-0.5 text-[11px] font-semibold text-[#faf6ed] transition-colors hover:bg-[#b55239] whitespace-nowrap"
+              >
+                <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="font-mono-archival">
+                  {activeTopic.number}/{activeChapter.topics.length}
+                </span>
+                <ChevronDown className="h-3 w-3 opacity-80" aria-hidden="true" />
+              </button>
+
+              {isTopicMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setIsTopicMenuOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div
+                    role="listbox"
+                    aria-label={`All topics in ${activeChapter.title}`}
+                    className="absolute left-0 top-full z-40 mt-1.5 w-[min(90vw,360px)] overflow-hidden rounded-lg border border-[#2c221e]/20 bg-[#faf6ed] shadow-xl"
+                  >
+                    <div className="flex items-center justify-between border-b border-[#2c221e]/10 bg-[#ebe2cf]/60 px-3 py-2">
+                      <span className="text-xs font-bold text-[#2c221e] truncate">
+                        All {activeChapter.topics.length} Topics · Ch. {activeChapter.chapterNumber}
+                      </span>
+                      <span className="font-mono-archival text-[10px] font-semibold text-[#5a4a42] whitespace-nowrap">
+                        {completedCount}/{totalCount} Done
+                      </span>
+                    </div>
+                    <div className="max-h-72 overflow-y-auto divide-y divide-[#2c221e]/8">
+                      {activeChapter.topics.map((t) => {
+                        const isActive = t.id === activeTopic.id;
+                        const isDone = completedTopicIds.includes(t.id);
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isActive}
+                            onClick={() => handleSelectTopic(t.id)}
+                            className={`flex w-full items-start gap-2.5 px-3 py-2 text-left transition-colors ${
+                              isActive
+                                ? "bg-[#f9e7e0] text-[#2c221e]"
+                                : "hover:bg-[#f5efe2] text-[#2c221e]"
+                            }`}
+                          >
+                            <span
+                              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono-archival text-[11px] font-bold ${
+                                isActive
+                                  ? "bg-[#b55239] text-[#faf6ed]"
+                                  : isDone
+                                    ? "bg-[#e6efe8] text-[#2e6f40]"
+                                    : "bg-[#ebe2cf] text-[#5a4a42]"
+                              }`}
+                            >
+                              {t.number}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-semibold leading-snug text-[#2c221e]">
+                                {t.title}
+                              </p>
+                              <p className="font-mono-archival text-[10px] text-[#5a4a42] truncate">
+                                {t.timeframe}
+                              </p>
+                            </div>
+                            {isDone && (
+                              <CheckCircle2
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2e6f40]"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
             <h2 className="font-serif-display truncate text-sm sm:text-base font-bold text-[#2c221e]">
               {activeTopic.title}
             </h2>
@@ -664,54 +750,117 @@ export function ChronoCanvasExplainer({
       )}
 
       {/* Main 2D Explainer Stage */}
-      <div className="relative flex-1 min-h-0 overflow-hidden bg-[#f5efe2]">
-        <BackdropCanvas />
+      <div className="relative flex flex-1 min-h-0 flex-col overflow-y-auto md:overflow-hidden bg-[#f5efe2]">
+        <div className="relative h-[240px] sm:h-[310px] md:h-full w-full shrink-0 md:flex-1 md:min-h-0">
+          <BackdropCanvas />
 
-        <VideoStageProvider
-          value={{
-            stageMode,
-            cameraFocus,
-            spotlightHotspot,
-          }}
-        >
-          <div className="relative z-10 h-full w-full">
-            {renderScene()}
+          <VideoStageProvider
+            value={{
+              stageMode,
+              cameraFocus,
+              spotlightHotspot,
+            }}
+          >
+            <div className="relative z-10 h-full w-full">
+              {renderScene()}
 
-            {stageMode === "video" && activeTopic && (
-              <VideoStageOverlay
-                topic={activeTopic}
-                totalTopics={activeChapter.topics.length}
-                currentCue={player.currentCue}
-                currentCueIndex={player.currentCueIndex}
-                isPlaying={player.isPlaying}
-                isLoadingAudio={player.isLoadingAudio}
-                showCaptions={showCaptions}
-                audioTierStatus={player.audioTierStatus}
-                onTogglePlay={player.togglePlay}
-              />
-            )}
+              {stageMode === "video" && activeTopic && (
+                <VideoStageOverlay
+                  topic={activeTopic}
+                  totalTopics={activeChapter.topics.length}
+                  currentCue={player.currentCue}
+                  currentCueIndex={player.currentCueIndex}
+                  isPlaying={player.isPlaying}
+                  isLoadingAudio={player.isLoadingAudio}
+                  showCaptions={showCaptions}
+                  audioTierStatus={player.audioTierStatus}
+                  onTogglePlay={player.togglePlay}
+                />
+              )}
 
-            {stageMode === "interactive" && activeHotspot && (
-              <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 flex justify-end sm:inset-x-5 sm:bottom-4">
-                <div className="pointer-events-auto">
-                  <HotspotPopup
-                    hotspot={activeHotspot}
-                    onClose={() => setActiveHotspotId(null)}
-                  />
+              {stageMode === "interactive" && activeHotspot && (
+                <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 hidden md:flex justify-end sm:inset-x-5 sm:bottom-4">
+                  <div className="pointer-events-auto">
+                    <HotspotPopup
+                      hotspot={activeHotspot}
+                      onClose={() => setActiveHotspotId(null)}
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {toastMsg && (
-              <div
-                role="status"
-                className="pointer-events-none absolute right-4 top-3 z-30 rounded-md border border-[#2e6f40]/40 bg-[#e6efe8] px-3 py-1.5 text-xs font-semibold text-[#2e6f40] shadow-md"
-              >
-                {toastMsg}
+              {toastMsg && (
+                <div
+                  role="status"
+                  className="pointer-events-none absolute right-4 top-3 z-30 rounded-md border border-[#2e6f40]/40 bg-[#e6efe8] px-3 py-1.5 text-xs font-semibold text-[#2e6f40] shadow-md"
+                >
+                  {toastMsg}
+                </div>
+              )}
+            </div>
+          </VideoStageProvider>
+        </div>
+
+        {/* Mobile Readable Concept Cards Below 2D Diagram */}
+        {activeTopic && (
+          <section
+            aria-label="Topic key concepts"
+            className="md:hidden border-t border-[#2c221e]/12 bg-[#f5efe2] px-3 py-3 space-y-2.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#5a4a42] leading-snug">
+                  {activeTopic.subtitle}
+                </p>
               </div>
-            )}
-          </div>
-        </VideoStageProvider>
+              {activeHotspot && (
+                <button
+                  type="button"
+                  onClick={() => setActiveHotspotId(null)}
+                  className="shrink-0 rounded border border-[#2c221e]/20 bg-[#faf6ed] px-2 py-0.5 text-[11px] font-semibold text-[#2c221e]"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              {activeTopic.hotspots.map((hs, idx) => {
+                const isSelected = activeHotspotId === hs.id || syncedHotspotId === hs.id;
+                return (
+                  <button
+                    key={hs.id}
+                    type="button"
+                    onClick={() => handleSelectHotspot(hs)}
+                    className={`w-full text-left rounded-lg border p-2.5 transition-colors ${
+                      isSelected
+                        ? "border-[#b55239] bg-[#f9e7e0]"
+                        : "border-[#2c221e]/15 bg-[#faf6ed]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2c221e]">
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2c221e] font-mono-archival text-[10px] text-[#faf6ed]">
+                          {idx + 1}
+                        </span>
+                        <span>{hs.label}</span>
+                      </span>
+                      <span className="font-mono-archival text-[10px] font-semibold text-[#b55239] shrink-0">
+                        {hs.dateOrPeriod}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#43352f]">
+                      {hs.examSummary}
+                    </p>
+                    <p className="mt-1.5 font-mono-archival text-[10px] font-semibold text-[#2e6f40]">
+                      {hs.keywords.slice(0, 3).join(" · ")}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* Original ChronoCanvas Studio Playback Dock */}

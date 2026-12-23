@@ -1,5 +1,4 @@
 import { ALL_SYLLABUS_CHAPTERS } from "./syllabus";
-import { PYQ_BANK_330 } from "./pyqBank330";
 import {
   SUBJECT_MAP,
   type BoardsSubjectId,
@@ -8,7 +7,6 @@ import {
   type ExplainerScene,
   type FlashcardItem,
   type MindMapNode,
-  type PyqQuestion,
   type TopicJsonSchema,
 } from "../types/command";
 import type { Chapter, SubjectId, Topic } from "../types/history";
@@ -146,25 +144,31 @@ export const ALL_CHAPTER_MIND_MAPS: ChapterMindMap[] = ALL_SYLLABUS_CHAPTERS.map
 export const BUILTIN_FLASHCARDS: FlashcardItem[] = ALL_SYLLABUS_CHAPTERS.flatMap((ch) => {
   const subjectId = mapSubjectId(ch.subjectId);
   const cards: FlashcardItem[] = [];
+  const seenFronts = new Set<string>();
   for (const t of ch.topics) {
     for (const term of t.examNotes.keyTerms.slice(0, 2)) {
+      const front = `Define: ${term.term}`;
+      if (seenFronts.has(front)) continue;
+      seenFronts.add(front);
       cards.push({
         id: `${t.id}::term::${term.term.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
         subjectId,
         chapterId: ch.id,
         chapterTitle: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-        front: `Define: ${term.term}`,
+        front,
         back: term.definition,
         tag: "Key Term",
       });
     }
-    if (t.examNotes.fiveMarkBlueprint.question) {
+    const q = t.examNotes.fiveMarkBlueprint.question;
+    if (q && !seenFronts.has(q)) {
+      seenFronts.add(q);
       cards.push({
         id: `${t.id}::blueprint`,
         subjectId,
         chapterId: ch.id,
         chapterTitle: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-        front: t.examNotes.fiveMarkBlueprint.question,
+        front: q,
         back: `${t.examNotes.fiveMarkBlueprint.points.slice(0, 3).join(" • ")} (${t.examNotes.hinglishRecallHook})`,
         tag: "Board Blueprint",
       });
@@ -172,5 +176,3 @@ export const BUILTIN_FLASHCARDS: FlashcardItem[] = ALL_SYLLABUS_CHAPTERS.flatMap
   }
   return cards;
 });
-
-export const BUILTIN_PYQ_BANK: PyqQuestion[] = PYQ_BANK_330;

@@ -281,7 +281,7 @@ export function PlaybackDock({
 
           {/* Topic Chapter Step Buttons */}
           {hasTopics && (
-            <nav aria-label="Topic navigation" className="hidden md:flex items-center gap-1">
+            <nav aria-label="Topic navigation" className="hidden md:flex max-w-[340px] lg:max-w-md items-center gap-1 overflow-x-auto">
               {topics.map((t, idx) => {
                 const isActive = idx === activeTopicIndex;
                 const isDone = completedTopicIds.includes(t.id);

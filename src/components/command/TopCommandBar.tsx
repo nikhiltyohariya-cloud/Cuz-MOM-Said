@@ -1,14 +1,10 @@
 import React, { useState } from "react";
 import {
   Archive,
-  CalendarDays,
-  Compass,
-  FileQuestion,
   GitBranch,
   Layers,
   MapPin,
   PlaySquare,
-  Sparkles,
   Timer,
 } from "lucide-react";
 import type { CommandTabId } from "../../types/command";
@@ -24,14 +20,11 @@ interface TabDef {
 }
 
 export const COMMAND_TABS: TabDef[] = [
-  { id: "overview", label: "Overview", shortcut: "1", icon: Compass },
-  { id: "planner", label: "Planner", shortcut: "2", icon: CalendarDays },
-  { id: "explainer", label: "Explainer", shortcut: "3", icon: PlaySquare },
-  { id: "mindmaps", label: "Maps", shortcut: "4", icon: GitBranch },
-  { id: "flashcards", label: "Cards", shortcut: "5", icon: Layers },
-  { id: "pyq", label: "PYQs", shortcut: "6", icon: FileQuestion },
-  { id: "boardlab", label: "Board Lab", shortcut: "7", icon: MapPin },
-  { id: "vault", label: "Vault", shortcut: "8", icon: Archive },
+  { id: "explainer", label: "Explainer", shortcut: "1", icon: PlaySquare },
+  { id: "mindmaps", label: "Maps", shortcut: "2", icon: GitBranch },
+  { id: "flashcards", label: "Cards", shortcut: "3", icon: Layers },
+  { id: "boardlab", label: "Board Lab", shortcut: "4", icon: MapPin },
+  { id: "vault", label: "Vault", shortcut: "5", icon: Archive },
 ];
 
 interface TopCommandBarProps {
@@ -39,10 +32,8 @@ interface TopCommandBarProps {
   xp: number;
   timerSecondsLeft: number;
   timerRunning: boolean;
-  chatOpen?: boolean;
   onSelectTab: (id: CommandTabId) => void;
   onOpenTimerModal: () => void;
-  onOpenChatbot: () => void;
 }
 
 export const TopCommandBar: React.FC<TopCommandBarProps> = ({
@@ -50,10 +41,8 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
   xp,
   timerSecondsLeft,
   timerRunning,
-  chatOpen = false,
   onSelectTab,
   onOpenTimerModal,
-  onOpenChatbot,
 }) => {
   const levelInfo = computeLevelFromXp(xp);
   const [iconError, setIconError] = useState(false);
@@ -65,7 +54,7 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
         <div className="flex shrink-0 items-center gap-3">
           <button
             type="button"
-            onClick={() => onSelectTab("overview")}
+            onClick={() => onSelectTab("explainer")}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#D4AF37]"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#D4AF37]/50 bg-[#12141C]">
@@ -123,23 +112,9 @@ export const TopCommandBar: React.FC<TopCommandBarProps> = ({
           })}
         </nav>
 
-        {/* Right: AI Study Tutor + Live Focus Timer + Install Prompt */}
+        {/* Right: Live Focus Timer + Install Prompt */}
         <div className="order-2 flex shrink-0 items-center gap-2 lg:order-3">
           <PWAInstallButton compact />
-          <button
-            type="button"
-            onClick={onOpenChatbot}
-            aria-label="Open AI Study Tutor"
-            data-testid="open-chatbot-btn"
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
-              chatOpen
-                ? "border-[#D4AF37] bg-[#D4AF37] text-[#0A0B0F]"
-                : "border-[#D4AF37]/40 bg-[#12141C] text-[#D4AF37] hover:bg-[#D4AF37]/15"
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span>AI Tutor</span>
-          </button>
           <button
             type="button"
             onClick={onOpenTimerModal}

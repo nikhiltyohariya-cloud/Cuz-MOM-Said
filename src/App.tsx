@@ -1,10 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ALL_CHAPTER_MIND_MAPS,
-  ALL_COMMAND_CHAPTERS,
-  BUILTIN_EXPLAINER_TOPICS,
   BUILTIN_FLASHCARDS,
-  BUILTIN_PYQ_BANK,
 } from "./data/commandData";
 import type {
   AchievementUnlockLog,
@@ -16,18 +13,15 @@ import type {
   CommandTabId,
   FlashcardSrsState,
   FocusSessionLog,
-  PlannerDay,
-  PlannerTask,
-  PyqAttempt,
   TopicJsonSchema,
   VaultPdfRecord,
 } from "./types/command";
 import { getTodayIstIso } from "./utils/commandDates";
-import { ensureDailyPyqSlots, generateStudyPlan2027 } from "./utils/commandPlanner";
-import { getDeckStats, reviewFlashcard, type SrsGrade } from "./utils/commandSrs";
+import { reviewFlashcard, type SrsGrade } from "./utils/commandSrs";
 import { commandStorage, DEFAULT_SETTINGS } from "./utils/commandStorage";
 import {
   clearCustomTopicsFromDb,
+  clearDailyPyqPdfsFromDb,
   deleteCustomTopicFromDb,
   deleteVaultPdfFromDb,
   listCustomTopicsFromDb,
@@ -40,58 +34,14 @@ import {
   loadBundledAudioManifest,
   type BundledAudioManifest,
 } from "./utils/offlineAudioStore";
-import {
-  buildDayWisePyqSchedule,
-  getAttachedPyqsForTask,
-  getDayWisePaperForDate,
-  resolveAttachedPyqsForTopic,
-} from "./utils/dayWisePyqPaper";
-import type { ChatStudyContext } from "./utils/chatTutor";
 import { COMMAND_TABS, TopCommandBar } from "./components/command/TopCommandBar";
 import { OpeningPage } from "./components/command/OpeningPage";
 import { FocusTimerModal } from "./components/command/FocusTimerModal";
-import { StudyChatbotDrawer } from "./components/command/StudyChatbotDrawer";
-import { OverviewView } from "./components/command/OverviewView";
-import { PlannerView } from "./components/command/PlannerView";
 import { ChronoCanvasExplainer } from "./components/ChronoCanvasExplainer";
 import { MindMapView } from "./components/command/MindMapView";
 import { FlashcardsView } from "./components/command/FlashcardsView";
-import { PyqSolverView } from "./components/command/PyqSolverView";
 import { BoardLabView } from "./components/command/BoardLabView";
 import { VaultView } from "./components/command/VaultView";
-
-function resolvePlanPyqIds(
-  subjectId: BoardsSubjectId,
-  chapterId: string | undefined,
-  title: string
-): string[] {
-  return resolveAttachedPyqsForTopic(
-    subjectId,
-    chapterId,
-    title,
-    BUILTIN_PYQ_BANK,
-    ALL_COMMAND_CHAPTERS
-  ).map((q) => q.id);
-}
-
-const PLAN_CHAPTER_SEEDS = ALL_COMMAND_CHAPTERS.map((ch) => ({
-  chapterId: ch.chapterId,
-  subjectId: ch.subjectId,
-  title: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-}));
-
-function buildInitialPlan(): PlannerDay[] {
-  const saved = commandStorage.loadPlannerDays();
-  if (saved && saved.length > 0) {
-    return ensureDailyPyqSlots(saved, resolvePlanPyqIds, PLAN_CHAPTER_SEEDS);
-  }
-  return generateStudyPlan2027(
-    PLAN_CHAPTER_SEEDS,
-    "2027-01-01",
-    "2027-03-27",
-    resolvePlanPyqIds
-  );
-}
 
 function downloadJsonFile(filename: string, jsonContent: string): void {
   const blob = new Blob([jsonContent], { type: "application/json" });
@@ -110,17 +60,8 @@ export default function App() {
     if (typeof window === "undefined") return true;
     return new URLSearchParams(window.location.search).get("autostart") !== "1";
   });
-  const [activeTab, setActiveTab] = useState<CommandTabId>("overview");
-  const [explainerPreset, setExplainerPreset] = useState<BoardsSubjectId | "all">("all");
-  const [explainerPresetNonce, setExplainerPresetNonce] = useState(0);
-  const [pyqPreset, setPyqPreset] = useState<{
-    subjectId: BoardsSubjectId | "all";
-    mode?: "practice" | "daywise";
-    dayDate?: string;
-    questionIds?: string[];
-    taskLabel?: string;
-  }>({ subjectId: "all" });
-  const [pyqPresetNonce, setPyqPresetNonce] = useState(0);
+  const [activeTab, setActiveTab] = useState<CommandTabId>("explainer");
+
   const [settings, setSettings] = useState<CommandSettings>(() => commandStorage.loadSettings());
   const [masteredChapterIds, setMasteredChapterIds] = useState<string[]>(() =>
     commandStorage.loadMasteredChapters()
@@ -131,10 +72,6 @@ export default function App() {
   const [flashcardSrs, setFlashcardSrs] = useState<Record<string, FlashcardSrsState>>(() =>
     commandStorage.loadFlashcardSrs()
   );
-  const [pyqAttempts, setPyqAttempts] = useState<PyqAttempt[]>(() =>
-    commandStorage.loadPyqAttempts()
-  );
-  const [plannerDays, setPlannerDays] = useState<PlannerDay[]>(() => buildInitialPlan());
   const [focusSessions, setFocusSessions] = useState<FocusSessionLog[]>(() =>
     commandStorage.loadFocusSessions()
   );
@@ -151,8 +88,7 @@ export default function App() {
   const [vaultPdfs, setVaultPdfs] = useState<VaultPdfRecord[]>([]);
   const [bundledManifest, setBundledManifest] = useState<BundledAudioManifest | null>(null);
 
-  // Live Global Focus Timer & AI Study Tutor state
-  const [chatOpen, setChatOpen] = useState(false);
+  // Live Global Focus Timer state
   const [timerModalOpen, setTimerModalOpen] = useState(false);
   const [timerSubject, setTimerSubject] = useState<BoardsSubjectId>("history");
   const [timerDurationMinutes, setTimerDurationMinutes] = useState<number>(
@@ -181,8 +117,6 @@ export default function App() {
   useEffect(() => commandStorage.saveMasteredChapters(masteredChapterIds), [masteredChapterIds]);
   useEffect(() => commandStorage.saveWatchedTopics(watchedTopicIds), [watchedTopicIds]);
   useEffect(() => commandStorage.saveFlashcardSrs(flashcardSrs), [flashcardSrs]);
-  useEffect(() => commandStorage.savePyqAttempts(pyqAttempts), [pyqAttempts]);
-  useEffect(() => commandStorage.savePlannerDays(plannerDays), [plannerDays]);
   useEffect(() => commandStorage.saveFocusSessions(focusSessions), [focusSessions]);
   useEffect(() => commandStorage.saveXp(xp), [xp]);
   useEffect(() => commandStorage.saveUnlockHistory(unlockHistory), [unlockHistory]);
@@ -203,6 +137,7 @@ export default function App() {
         loadBundledAudioManifest(),
       ]);
       if (!active) return;
+
       setCustomTopics(dbTopics);
       setVaultPdfs(dbPdfs);
       if (manifest) setBundledManifest(manifest);
@@ -248,13 +183,13 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [timerRunning, timerDurationMinutes, timerSubject, timerMode, recordFocusSession]);
 
-  // Global keyboard shortcuts: 1-8 switch top bar tabs
+  // Global keyboard shortcuts: 1-5 switch top bar tabs
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (["1", "2", "3", "4", "5", "6", "7", "8"].includes(e.key)) {
+      if (["1", "2", "3", "4", "5"].includes(e.key)) {
         const tab = COMMAND_TABS[Number(e.key) - 1];
         if (tab) setActiveTab(tab.id);
       }
@@ -264,17 +199,13 @@ export default function App() {
   }, []);
 
   const progressStats = useMemo<CommandProgressStats>(() => {
-    const tasksDone = plannerDays.reduce(
-      (sum, d) => sum + d.tasks.filter((t) => t.completed).length,
-      0
-    );
     const focusMinutes = focusSessions.reduce((sum, s) => sum + s.minutes, 0);
     return {
       chaptersMastered: masteredChapterIds.length,
       explainersWatched: watchedTopicIds.length,
       cardsReviewed: Object.keys(flashcardSrs).length,
-      pyqSolved: pyqAttempts.length,
-      plannerTasksDone: tasksDone,
+      pyqSolved: 0,
+      plannerTasksDone: 0,
       focusMinutes,
       vaultPdfsStored: vaultPdfs.length,
       voiceClipsCached: 0,
@@ -284,8 +215,6 @@ export default function App() {
     masteredChapterIds.length,
     watchedTopicIds.length,
     flashcardSrs,
-    pyqAttempts.length,
-    plannerDays,
     focusSessions,
     vaultPdfs.length,
     customTopics.length,
@@ -299,16 +228,6 @@ export default function App() {
       showToast(`Achievement unlocked: ${newLogs[0].title} (+${bonusXp} XP)`);
     }
   }, [progressStats]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const allTopics = useMemo(
-    () => [...customTopics, ...BUILTIN_EXPLAINER_TOPICS],
-    [customTopics]
-  );
-
-  const dueCardsCount = useMemo(
-    () => getDeckStats(BUILTIN_FLASHCARDS.map((c) => c.id), flashcardSrs).due,
-    [flashcardSrs]
-  );
 
   const toggleChapterMastered = useCallback((chapterId: string) => {
     setMasteredChapterIds((prev) => {
@@ -334,11 +253,6 @@ export default function App() {
     setXp((x) => x + (grade >= 3 ? 15 : 8));
   }, []);
 
-  const handleRecordPyqAttempt = useCallback((attempt: PyqAttempt) => {
-    setPyqAttempts((prev) => [attempt, ...prev]);
-    setXp((x) => x + (attempt.isCorrect ? 30 : 12));
-  }, []);
-
   const handleSolveBoardMapPin = useCallback((pinId: string) => {
     setBoardLabProgress((prev) => {
       if (prev.mapsSolved.includes(pinId)) return prev;
@@ -362,61 +276,6 @@ export default function App() {
       return { ...prev, grammarSolved: [...prev.grammarSolved, exerciseId] };
     });
   }, []);
-
-  const handleTogglePlannerTask = useCallback((date: string, taskId: string) => {
-    let awarded = false;
-    setPlannerDays((prev) =>
-      prev.map((day) =>
-        day.date !== date
-          ? day
-          : {
-              ...day,
-              tasks: day.tasks.map((t) => {
-                if (t.id !== taskId) return t;
-                if (!t.completed) awarded = true;
-                return { ...t, completed: !t.completed };
-              }),
-            }
-      )
-    );
-    if (awarded) setXp((x) => x + 25);
-  }, []);
-
-  const handleAddPlannerTask = useCallback(
-    (date: string, task: Omit<PlannerTask, "id" | "completed">) => {
-      setPlannerDays((prev) =>
-        prev.map((day) =>
-          day.date === date
-            ? {
-                ...day,
-                tasks: [
-                  ...day.tasks,
-                  { ...task, id: `custom-${date}-${Date.now()}`, completed: false },
-                ],
-              }
-            : day
-        )
-      );
-      showToast("Study session added to calendar.");
-    },
-    [showToast]
-  );
-
-  const handleRegeneratePlan = useCallback(() => {
-    setPlannerDays(
-      generateStudyPlan2027(
-        ALL_COMMAND_CHAPTERS.map((ch) => ({
-          chapterId: ch.chapterId,
-          subjectId: ch.subjectId,
-          title: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-        })),
-        "2027-01-01",
-        "2027-03-27",
-        resolvePlanPyqIds
-      )
-    );
-    showToast("Regenerated conflict-free Jan 1 – Mar 27, 2027 schedule.");
-  }, [showToast]);
 
   const handleImportCustomTopic = useCallback(
     async (topic: TopicJsonSchema) => {
@@ -464,8 +323,8 @@ export default function App() {
       masteredChapterIds,
       watchedTopicIds,
       flashcardSrs,
-      pyqAttempts,
-      plannerDays,
+      pyqAttempts: [],
+      plannerDays: [],
       focusSessions,
       xp,
       unlockHistory,
@@ -481,8 +340,6 @@ export default function App() {
     flashcardSrs,
     focusSessions,
     masteredChapterIds,
-    plannerDays,
-    pyqAttempts,
     settings,
     showToast,
     unlockHistory,
@@ -501,10 +358,6 @@ export default function App() {
       setMasteredChapterIds(p.masteredChapterIds);
       setWatchedTopicIds(p.watchedTopicIds);
       setFlashcardSrs(p.flashcardSrs);
-      setPyqAttempts(p.pyqAttempts);
-      if (p.plannerDays.length > 0) {
-        setPlannerDays(ensureDailyPyqSlots(p.plannerDays, resolvePlanPyqIds, PLAN_CHAPTER_SEEDS));
-      }
       setFocusSessions(p.focusSessions);
       setXp(p.xp);
       setUnlockHistory(p.unlockHistory);
@@ -521,104 +374,24 @@ export default function App() {
 
   const handleResetAllData = useCallback(async () => {
     commandStorage.resetAll();
-    await clearCustomTopicsFromDb();
+    await Promise.all([clearCustomTopicsFromDb(), clearDailyPyqPdfsFromDb()]);
     setMasteredChapterIds([]);
     setWatchedTopicIds([]);
     setFlashcardSrs({});
-    setPyqAttempts([]);
     setFocusSessions([]);
     setXp(0);
     setUnlockHistory([]);
     setBoardLabProgress({ mapsSolved: [], picturesSolved: [], grammarSolved: [] });
     setCustomTopics([]);
     setSettings(DEFAULT_SETTINGS);
-    setPlannerDays(
-      generateStudyPlan2027(
-        ALL_COMMAND_CHAPTERS.map((ch) => ({
-          chapterId: ch.chapterId,
-          subjectId: ch.subjectId,
-          title: `Ch. ${ch.chapterNumber}: ${ch.title}`,
-        })),
-        "2027-01-01",
-        "2027-03-27",
-        resolvePlanPyqIds
-      )
-    );
     showToast("Local progress reset.");
   }, [showToast]);
-
-  const uniquePyqSolved = useMemo(
-    () => new Set(pyqAttempts.map((a) => a.questionId)).size,
-    [pyqAttempts]
-  );
-
-  const dayWiseSchedule = useMemo(
-    () => buildDayWisePyqSchedule(BUILTIN_PYQ_BANK),
-    []
-  );
-
-  const chatStudyContext = useMemo<ChatStudyContext>(() => {
-    const todayIso = getTodayIstIso();
-    const targetDay =
-      plannerDays.find((d) => d.date >= todayIso && d.tasks.some((t) => !t.completed)) ??
-      plannerDays.find((d) => d.date >= todayIso) ??
-      plannerDays[0];
-    const dayPaper = targetDay ? getDayWisePaperForDate(dayWiseSchedule, targetDay.date) : undefined;
-    const morningTask = targetDay?.tasks.find((t) => t.slot === "morning" && t.kind === "pyq");
-    const eveningTask = targetDay?.tasks.find((t) => t.slot === "evening" && t.kind === "pyq");
-    const activeTabLabel = COMMAND_TABS.find((t) => t.id === activeTab)?.label ?? "Overview";
-
-    return {
-      activeTabLabel,
-      nextDayDate: targetDay?.date,
-      nextDayPaperTitle: dayPaper?.paperTitle,
-      morningTaskTitle: morningTask?.title,
-      eveningTaskTitle: eveningTask?.title,
-      masteredCount: masteredChapterIds.length,
-      totalChapters: ALL_COMMAND_CHAPTERS.length,
-      pyqSolvedCount: uniquePyqSolved,
-      totalPyqs: BUILTIN_PYQ_BANK.length,
-      dueCardsCount,
-    };
-  }, [
-    activeTab,
-    dayWiseSchedule,
-    dueCardsCount,
-    masteredChapterIds.length,
-    plannerDays,
-    uniquePyqSolved,
-  ]);
-
-  const openPyqForTask = useCallback((task: PlannerTask) => {
-    const attached = getAttachedPyqsForTask(task, BUILTIN_PYQ_BANK, ALL_COMMAND_CHAPTERS);
-    const cleanLabel = task.title.replace(/^(Morning|Evening) PYQ(?:\s*\([^)]+\))?\s*·\s*/i, "");
-    setPyqPreset({
-      subjectId: task.subjectId,
-      mode: "practice",
-      questionIds: attached.map((q) => q.id),
-      taskLabel: cleanLabel,
-    });
-    setPyqPresetNonce((n) => n + 1);
-    setActiveTab("pyq");
-  }, []);
-
-  const openDayWisePaper = useCallback((date: string) => {
-    setPyqPreset({
-      subjectId: "all",
-      mode: "daywise",
-      dayDate: date,
-    });
-    setPyqPresetNonce((n) => n + 1);
-    setActiveTab("pyq");
-  }, []);
 
   if (showOpening) {
     return (
       <OpeningPage
         xp={xp}
         masteredCount={masteredChapterIds.length}
-        pyqSolvedCount={uniquePyqSolved}
-        totalPyqs={BUILTIN_PYQ_BANK.length}
         onEnter={() => setShowOpening(false)}
       />
     );
@@ -631,133 +404,63 @@ export default function App() {
         xp={xp}
         timerSecondsLeft={timerSecondsLeft}
         timerRunning={timerRunning}
-        chatOpen={chatOpen}
         onSelectTab={setActiveTab}
         onOpenTimerModal={() => setTimerModalOpen(true)}
-        onOpenChatbot={() => setChatOpen((prev) => !prev)}
       />
 
       {activeTab === "explainer" ? (
         <main className="w-full">
           <ChronoCanvasExplainer
-            presetSubjectId={explainerPreset}
-            presetNonce={explainerPresetNonce}
+            presetSubjectId="all"
+            presetNonce={0}
             onTopicCompleted={markTopicWatched}
             onBundledCountChange={() => void refreshBundledManifest()}
           />
         </main>
       ) : (
-      <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-7">
-        {activeTab === "overview" && (
-          <OverviewView
-            xp={xp}
-            masteredChapterIds={masteredChapterIds}
-            watchedTopicIds={watchedTopicIds}
-            totalTopics={allTopics.length}
-            dueCardsCount={dueCardsCount}
-            pyqQuestions={BUILTIN_PYQ_BANK}
-            chapters={ALL_COMMAND_CHAPTERS}
-            pyqAttempts={pyqAttempts}
-            plannerDays={plannerDays}
-            focusSessions={focusSessions}
-            dailyGoalMinutes={settings.dailyFocusGoalMinutes}
-            bundledAudioCount={Object.keys(bundledManifest?.clips ?? {}).length}
-            vaultPdfsCount={vaultPdfs.length}
-            unlockHistory={unlockHistory}
-            progressStats={progressStats}
-            timerSecondsLeft={timerSecondsLeft}
-            timerRunning={timerRunning}
-            onNavigate={setActiveTab}
-            onTogglePlannerTask={handleTogglePlannerTask}
-            onJumpToSubjectExplainer={(subId) => {
-              setExplainerPreset(subId);
-              setExplainerPresetNonce((n) => n + 1);
-              setActiveTab("explainer");
-            }}
-            onOpenPyqTask={openPyqForTask}
-            onOpenDayPaper={openDayWisePaper}
-            onOpenTimerModal={() => setTimerModalOpen(true)}
-            onQuickToggleTimer={() => setTimerRunning((r) => !r)}
-            onShowOpening={() => setShowOpening(true)}
-          />
-        )}
+        <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-7">
+          {activeTab === "mindmaps" && (
+            <MindMapView
+              mindMaps={ALL_CHAPTER_MIND_MAPS}
+              masteredChapterIds={masteredChapterIds}
+              onToggleChapterMastered={toggleChapterMastered}
+            />
+          )}
 
-        {activeTab === "planner" && (
-          <PlannerView
-            plannerDays={plannerDays}
-            chapters={ALL_COMMAND_CHAPTERS}
-            pyqQuestions={BUILTIN_PYQ_BANK}
-            pyqAttempts={pyqAttempts}
-            masteredChapterIds={masteredChapterIds}
-            onToggleTask={handleTogglePlannerTask}
-            onAddTask={handleAddPlannerTask}
-            onRegeneratePlan={handleRegeneratePlan}
-            onToggleChapterMastered={toggleChapterMastered}
-            onRecordPyqAttempt={handleRecordPyqAttempt}
-            onOpenPyqTask={openPyqForTask}
-            onOpenDayPaper={openDayWisePaper}
-          />
-        )}
+          {activeTab === "flashcards" && (
+            <FlashcardsView
+              cards={BUILTIN_FLASHCARDS}
+              srsMap={flashcardSrs}
+              onReviewCard={handleReviewFlashcard}
+            />
+          )}
 
-        {activeTab === "mindmaps" && (
-          <MindMapView
-            mindMaps={ALL_CHAPTER_MIND_MAPS}
-            masteredChapterIds={masteredChapterIds}
-            onToggleChapterMastered={toggleChapterMastered}
-          />
-        )}
+          {activeTab === "boardlab" && (
+            <BoardLabView
+              progress={boardLabProgress}
+              onSolveMapPin={handleSolveBoardMapPin}
+              onSolvePicture={handleSolveBoardPicture}
+              onSolveGrammar={handleSolveBoardGrammar}
+            />
+          )}
 
-        {activeTab === "flashcards" && (
-          <FlashcardsView
-            cards={BUILTIN_FLASHCARDS}
-            srsMap={flashcardSrs}
-            onReviewCard={handleReviewFlashcard}
-          />
-        )}
-
-        {activeTab === "pyq" && (
-          <PyqSolverView
-            questions={BUILTIN_PYQ_BANK}
-            chapters={ALL_COMMAND_CHAPTERS}
-            attempts={pyqAttempts}
-            plannerDays={plannerDays}
-            presetSubjectId={pyqPreset.subjectId}
-            presetMode={pyqPreset.mode}
-            presetDayDate={pyqPreset.dayDate}
-            presetQuestionIds={pyqPreset.questionIds}
-            presetTaskLabel={pyqPreset.taskLabel}
-            presetNonce={pyqPresetNonce}
-            onTogglePlannerTask={handleTogglePlannerTask}
-            onRecordAttempt={handleRecordPyqAttempt}
-          />
-        )}
-
-        {activeTab === "boardlab" && (
-          <BoardLabView
-            progress={boardLabProgress}
-            onSolveMapPin={handleSolveBoardMapPin}
-            onSolvePicture={handleSolveBoardPicture}
-            onSolveGrammar={handleSolveBoardGrammar}
-          />
-        )}
-
-        {activeTab === "vault" && (
-          <VaultView
-            settings={settings}
-            pdfs={vaultPdfs}
-            customTopics={customTopics}
-            bundledManifest={bundledManifest}
-            onRefreshManifest={refreshBundledManifest}
-            onUpdateSettings={(patch) => setSettings((prev) => ({ ...prev, ...patch }))}
-            onAddPdf={handleAddPdf}
-            onDeletePdf={handleDeletePdf}
-            onDeleteCustomTopic={handleDeleteCustomTopic}
-            onExportBackup={handleExportBackup}
-            onImportBackup={handleImportBackup}
-            onResetAllData={handleResetAllData}
-          />
-        )}
-      </main>
+          {activeTab === "vault" && (
+            <VaultView
+              settings={settings}
+              pdfs={vaultPdfs}
+              customTopics={customTopics}
+              bundledManifest={bundledManifest}
+              onRefreshManifest={refreshBundledManifest}
+              onUpdateSettings={(patch) => setSettings((prev) => ({ ...prev, ...patch }))}
+              onAddPdf={handleAddPdf}
+              onDeletePdf={handleDeletePdf}
+              onDeleteCustomTopic={handleDeleteCustomTopic}
+              onExportBackup={handleExportBackup}
+              onImportBackup={handleImportBackup}
+              onResetAllData={handleResetAllData}
+            />
+          )}
+        </main>
       )}
 
       <FocusTimerModal
@@ -790,12 +493,6 @@ export default function App() {
           setTimerSecondsLeft(timerDurationMinutes * 60);
           setTimerModalOpen(false);
         }}
-      />
-
-      <StudyChatbotDrawer
-        open={chatOpen}
-        studyContext={chatStudyContext}
-        onClose={() => setChatOpen(false)}
       />
 
       {toast && (

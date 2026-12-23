@@ -5,14 +5,6 @@ import path from "path";
 import { execFileSync } from "child_process";
 import { fileURLToPath } from "url";
 import { GoogleGenAI, LiveServerMessage, Modality } from "@google/genai";
-import {
-  buildChatSystemInstruction,
-  buildStatelessInteractionInput,
-  MAX_MESSAGE_LENGTH,
-  normalizeSubjectScope,
-  sanitizeChatHistory,
-  sanitizeStudyContext,
-} from "./src/utils/chatTutor";
 
 dotenv.config();
 
@@ -43,16 +35,6 @@ const audioAi = new GoogleGenAI({
 const liveAi = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY,
   apiVersion: "v1beta",
-  httpOptions: {
-    headers: {
-      "User-Agent": "aistudio-build",
-    },
-  },
-});
-
-// Interactions API client for the CBSE Boards AI Study Tutor chatbot.
-const chatAi = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
   httpOptions: {
     headers: {
       "User-Agent": "aistudio-build",
@@ -284,7 +266,6 @@ async function startServer() {
     res.json({
       ok: true,
       ttsConfigured: hasUsableApiKey(),
-      chatConfigured: hasUsableApiKey(),
       bundledClipsCount: Object.keys(manifest.clips).length,
       totalCuesInSyllabus: manifest.totalCuesInSyllabus || DEFAULT_TOTAL_CUES,
       rateLimitedModels: cooldowns,
@@ -516,128 +497,6 @@ async function startServer() {
     res.status(502).json({
       error: lastErrorMessage.slice(0, 240) || "Failed to generate Kore Hinglish audio.",
     });
-  });
-
-  app.post("/api/chat", async (req, res) => {
-    const body = (req.body ?? {}) as {
-      message?: unknown;
-      history?: unknown;
-      subjectScope?: unknown;
-      studyContext?: unknown;
-      stream?: unknown;
-    };
-
-    const message = typeof body.message === "string" ? body.message.trim() : "";
-    if (!message || message.length > MAX_MESSAGE_LENGTH) {
-      res.status(400).json({
-        error: `Please enter a question between 1 and ${MAX_MESSAGE_LENGTH} characters.`,
-      });
-      return;
-    }
-
-    if (!hasUsableApiKey()) {
-      res.status(503).json({
-        error:
-          "GEMINI_API_KEY is not configured on the server. Add it in Settings > Secrets to chat with the AI Study Tutor.",
-        missingKey: true,
-      });
-      return;
-    }
-
-    const subjectScope = normalizeSubjectScope(body.subjectScope);
-    const studyContext = sanitizeStudyContext(body.studyContext);
-    const history = sanitizeChatHistory(body.history);
-    const input = buildStatelessInteractionInput(history, message);
-    const systemInstruction = buildChatSystemInstruction(subjectScope, studyContext);
-    const wantsStream = body.stream !== false;
-
-    try {
-      if (!wantsStream) {
-        const interaction = await chatAi.interactions.create({
-          model: "gemini-helium",
-          input,
-          system_instruction: systemInstruction,
-          generation_config: { thinking_level: "low" },
-          store: false,
-        });
-        const reply = interaction.output_text?.trim() ?? "";
-        if (!reply) {
-          res.status(502).json({ error: "Tutor returned an empty response. Please retry." });
-          return;
-        }
-        res.json({ reply, model: "gemini-helium" });
-        return;
-      }
-
-      const stream = await chatAi.interactions.create({
-        model: "gemini-helium",
-        input,
-        system_instruction: systemInstruction,
-        generation_config: { thinking_level: "low" },
-        stream: true,
-        store: false,
-      });
-
-      let clientClosed = false;
-      req.on("close", () => {
-        clientClosed = true;
-      });
-
-      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-      res.setHeader("Cache-Control", "no-cache, no-transform");
-      res.setHeader("Connection", "keep-alive");
-      res.flushHeaders?.();
-
-      let emittedChars = 0;
-      for await (const event of stream) {
-        if (clientClosed) break;
-        if (event.event_type === "step.delta" && event.delta.type === "text" && event.delta.text) {
-          emittedChars += event.delta.text.length;
-          res.write(`data: ${JSON.stringify({ type: "delta", text: event.delta.text })}\n\n`);
-        }
-      }
-
-      if (!clientClosed) {
-        if (emittedChars === 0) {
-          res.write(
-            `data: ${JSON.stringify({
-              type: "error",
-              error: "Tutor returned an empty response. Please try rephrasing your question.",
-            })}\n\n`
-          );
-        } else {
-          res.write(`data: ${JSON.stringify({ type: "done", model: "gemini-helium" })}\n\n`);
-        }
-        res.end();
-      }
-    } catch (err: unknown) {
-      const anyErr = err as { status?: number; message?: string };
-      const rawMsg = String(anyErr?.message || err);
-      const status = typeof anyErr?.status === "number" ? anyErr.status : 502;
-      let friendly = rawMsg.slice(0, 240) || "Failed to reach Gemini API.";
-      let outStatus = status;
-
-      if (status === 403 || /PERMISSION_DENIED/i.test(rawMsg)) {
-        outStatus = 403;
-        friendly =
-          "Gemini API access denied (403). Please verify your GEMINI_API_KEY in Settings > Secrets.";
-      } else if (status === 400 && /API_KEY_INVALID|API key not valid/i.test(rawMsg)) {
-        outStatus = 400;
-        friendly =
-          "Gemini API key appears invalid. Please check GEMINI_API_KEY in Settings > Secrets.";
-      } else if (status === 429 || /RESOURCE_EXHAUSTED|rate limit|quota/i.test(rawMsg)) {
-        outStatus = 429;
-        friendly =
-          "Gemini API quota/rate limit reached. Wait a moment and retry, or check your key in Settings > Secrets.";
-      }
-
-      if (!res.headersSent) {
-        res.status(outStatus).json({ error: friendly });
-      } else {
-        res.write(`data: ${JSON.stringify({ type: "error", error: friendly })}\n\n`);
-        res.end();
-      }
-    }
   });
 
   if (process.env.NODE_ENV !== "production") {

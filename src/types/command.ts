@@ -1,13 +1,9 @@
 export type BoardsSubjectId = "pe" | "geography" | "english" | "polsci" | "history";
 
 export type CommandTabId =
-  | "overview"
-  | "planner"
   | "explainer"
   | "mindmaps"
   | "flashcards"
-  | "pyq"
-  | "dailysolver"
   | "boardlab"
   | "vault";
 

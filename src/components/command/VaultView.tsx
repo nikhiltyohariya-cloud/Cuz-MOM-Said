@@ -671,7 +671,7 @@ export const VaultView: React.FC<VaultViewProps> = ({
               </button>
             ) : (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-[#FDA4AF]">Reset XP, planner, SRS &amp; attempts?</span>
+                <span className="text-xs text-[#FDA4AF]">Reset XP, chapters, SRS &amp; progress?</span>
                 <button
                   type="button"
                   onClick={async () => {

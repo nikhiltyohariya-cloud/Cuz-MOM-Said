@@ -36,6 +36,7 @@ interface SceneStageFrameProps {
   hotspots: Hotspot[];
   activeHotspotId: string | null;
   syncedHotspotId: string | null;
+  compactPins?: boolean;
   onSelectHotspot: (hotspot: Hotspot) => void;
   children: ReactNode;
 }
@@ -45,6 +46,7 @@ export function SceneStageFrame({
   hotspots,
   activeHotspotId,
   syncedHotspotId,
+  compactPins = false,
   onSelectHotspot,
   children,
 }: SceneStageFrameProps) {
@@ -89,6 +91,7 @@ export function SceneStageFrame({
                   hotspots={hotspots}
                   activeHotspotId={activeHotspotId}
                   syncedHotspotId={syncedHotspotId}
+                  compact={compactPins}
                   onSelectHotspot={onSelectHotspot}
                 />
               )}

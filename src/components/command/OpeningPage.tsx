@@ -6,16 +6,12 @@ import { computeLevelFromXp } from "../../utils/commandXp";
 interface OpeningPageProps {
   xp: number;
   masteredCount: number;
-  pyqSolvedCount: number;
-  totalPyqs: number;
   onEnter: () => void;
 }
 
 export const OpeningPage: React.FC<OpeningPageProps> = ({
   xp,
   masteredCount,
-  pyqSolvedCount,
-  totalPyqs,
   onEnter,
 }) => {
   const [heroError, setHeroError] = useState(false);
@@ -24,11 +20,10 @@ export const OpeningPage: React.FC<OpeningPageProps> = ({
   const todayIso = getTodayIstIso();
   const nextBoard = computeAllExamCountdowns(todayIso)[0];
   const levelInfo = computeLevelFromXp(xp);
-  const hasProgress = xp > 0 || masteredCount > 0 || pyqSolvedCount > 0;
+  const hasProgress = xp > 0 || masteredCount > 0;
 
   return (
     <div className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0A0B0F] text-[#F4F5F7]">
-      {/* Artwork backdrop: full-bleed on tablet/desktop, top-framed on mobile so both figures stay clear */}
       <div className="pointer-events-none relative h-[46vh] w-full shrink-0 sm:absolute sm:inset-0 sm:h-full">
         {!heroError ? (
           <img
@@ -45,7 +40,6 @@ export const OpeningPage: React.FC<OpeningPageProps> = ({
         <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#0A0B0F]/80 via-[#0A0B0F]/25 to-transparent" />
       </div>
 
-      {/* Top minimal bar */}
       <header className="absolute inset-x-0 top-0 z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-6 px-5 py-4 sm:relative sm:px-8 sm:py-6">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#D4AF37]/55 bg-[#12141C] shadow-lg">
@@ -77,7 +71,6 @@ export const OpeningPage: React.FC<OpeningPageProps> = ({
         </div>
       </header>
 
-      {/* Main Focal Hero Content */}
       <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-5 pb-8 pt-4 sm:px-8 sm:pb-14 sm:pt-20">
         <div className="max-w-xl space-y-4 sm:space-y-5">
           <p className="text-xs font-semibold text-[#D4AF37]">
@@ -94,15 +87,12 @@ export const OpeningPage: React.FC<OpeningPageProps> = ({
           </h1>
 
           <p className="max-w-lg text-sm leading-relaxed text-[#E5E7EB] sm:text-base">
-            All 71 NCERT chapters, {totalPyqs} CBSE board PYQs, board maps, picture questions, grammar drills, and 655 offline Kore explainers.
+            All 71 NCERT chapters, circular mind maps, SM-2 flashcards, interactive board labs, and 655 offline Kore explainers.
           </p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.14] pt-4 font-mono-data text-xs text-[#E5E7EB]">
             <span>
               <strong className="text-[#D4AF37]">{masteredCount}/71</strong> Chapters
-            </span>
-            <span>
-              <strong className="text-[#D4AF37]">{pyqSolvedCount}/{totalPyqs}</strong> PYQs
             </span>
             <span>
               <strong className="text-[#D4AF37]">655</strong> Offline Audio Clips

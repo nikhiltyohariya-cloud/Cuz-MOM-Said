@@ -401,6 +401,98 @@ export const POL_SCI_CHAPTERS: Chapter[] = [
           },
         },
       },
+      {
+        id: "ps1-arab-spring",
+        number: 6,
+        title: "CIS, Post-Soviet Conflicts & Arab Spring",
+        subtitle: "Commonwealth of Independent States, Regional Civil Wars & 2010–11 Democratic Upsurge",
+        timeframe: "1991–2011",
+        sceneKey: "pol-geopolitics",
+        hotspots: [
+          {
+            id: "hs-ps1-cis",
+            label: "CIS & Post-Soviet Civil Wars",
+            x: 21,
+            y: 20,
+            dateOrPeriod: "1991–2000s",
+            keywords: ["CIS Formation (1991)", "Chechnya & Dagestan", "Tajikistan Civil War", "Czechoslovakia Split"],
+            primarySource: "Alma-Ata Declaration (Dec 1991) & Central Asian Conflict Records",
+            examSummary:
+              "Russia, Belarus, and Ukraine founded the Commonwealth of Independent States (CIS) in December 1991, joined later by most ex-Soviet republics except the Baltics. Several post-communist zones suffered conflict: Chechnya and Dagestan in Russia, Tajikistan's 10-year civil war, and the peaceful split of Czechoslovakia.",
+            hinglishHook: "1991 CIS bana (Baltics chhodkar), Chechnya/Tajikistan mein tensions hue, aur Czechoslovakia peaceful split hua!",
+          },
+          {
+            id: "hs-ps1-arab-start",
+            label: "Arab Spring: Tunisia Trigger (2010)",
+            x: 50,
+            y: 54,
+            dateOrPeriod: "Dec 2010–2011",
+            keywords: ["Mohamed Bouazizi", "Tunisia Jasmine Revolution", "Hosni Mubarak (Egypt)", "Social Media Mobilisation"],
+            primarySource: "Arab Spring Protests across Tunisia, Egypt, Libya & Yemen",
+            examSummary:
+              "Triggered in December 2010 after Tunisian vendor Mohamed Bouazizi's self-immolation against corruption and autocracy, the Arab Spring swept West Asia and North Africa—toppling Tunisia's Ben Ali and Egypt's long-time ruler Hosni Mubarak via youth-led digital protests.",
+            hinglishHook: "Dec 2010 Tunisia se Arab Spring shuru -> Social media youth protests ne Egypt ke Hosni Mubarak ko hata diya!",
+          },
+          {
+            id: "hs-ps1-arab-outcome",
+            label: "Divergent Outcomes: Libya, Syria & Yemen",
+            x: 79,
+            y: 20,
+            dateOrPeriod: "2011 Onwards",
+            keywords: ["Muammar Gaddafi (Libya)", "Syrian Civil War", "Humanitarian Crisis", "Democratic Fragility"],
+            primarySource: "UN Reports on Arab Spring Transitions",
+            examSummary:
+              "While Tunisia consolidated a democratic transition, authoritarian regimes resisted violently elsewhere: Libya fractured after Gaddafi's fall, Yemen sank into civil war, and Syria endured devastating multi-power conflict—highlighting the difficulty of democratic institutionalisation.",
+            hinglishHook: "Tunisia survived as democracy, par Libya, Syria aur Yemen mein devastating civil wars shuru ho gayi!",
+          },
+        ],
+        narrationCues: [
+          {
+            id: "cue-ps1-12",
+            hotspotId: "hs-ps1-cis",
+            highlightTag: "CIS & Ethnic Strife",
+            hinglishText:
+              "USSR ke baad Russia, Ukraine aur Belarus ne CIS banaya, par Chechnya aur Tajikistan mein lambe internal conflicts chale!",
+          },
+          {
+            id: "cue-ps1-13",
+            hotspotId: "hs-ps1-arab-start",
+            highlightTag: "Arab Spring (2010)",
+            hinglishText:
+              "2010 mein Tunisia se Arab Spring shuru hua — corruption aur unemployment ke khilaaf protests ne Egypt mein Hosni Mubarak tak ko power se hata diya!",
+          },
+          {
+            id: "cue-ps1-14",
+            hotspotId: "hs-ps1-arab-outcome",
+            highlightTag: "Outcomes in West Asia",
+            hinglishText:
+              "Par har jagah democracy nahi bani: Tunisia stable hua, jabki Libya, Syria aur Yemen mein prolonged civil wars chhid gayin.",
+          },
+        ],
+        examNotes: {
+          keyTerms: [
+            { term: "Arab Spring", definition: "2010–11 wave of pro-democracy uprisings across West Asia and North Africa against autocracy and corruption." },
+            { term: "Commonwealth of Independent States (CIS)", definition: "Loose regional grouping formed in Dec 1991 by former Soviet republics after the USSR's breakup." },
+          ],
+          importantDates: [
+            { date: "Dec 2010–2011", event: "Arab Spring erupts in Tunisia and spreads to Egypt, Libya, Yemen, and Syria" },
+          ],
+          primarySources: ["CBSE Pol Sci Ch. 1 Rationalised Addition: Arab Spring"],
+          hinglishRecallHook: "CIS (1991) + Chechnya/Tajikistan; Arab Spring (2010 Tunisia -> Egypt -> Syria/Libya wars)!",
+          fiveMarkBlueprint: {
+            question: "What were the causes and varied consequences of the Arab Spring in West Asia and North Africa?",
+            intro: "The Arab Spring (2010–11) represented a landmark grassroots challenge to entrenched authoritarianism across the Arab world.",
+            points: [
+              "Root Causes: Decades of autocratic rule, unemployment, price rise, corruption, and police brutality.",
+              "Trigger in Tunisia: Self-immolation of street vendor Mohamed Bouazizi in Dec 2010 sparked the Jasmine Revolution.",
+              "Role of Digital Media: Youth mobilised across borders via social media platforms.",
+              "Regime Topplings: Rulers in Tunisia (Ben Ali) and Egypt (Hosni Mubarak) stepped down under mass protests.",
+              "Mixed Outcomes: While Tunisia moved toward democracy, Libya, Syria, and Yemen descended into prolonged civil conflict.",
+            ],
+            conclusion: "The movement showed popular hunger for democracy alongside the fragility of post-authoritarian transitions.",
+          },
+        },
+      },
     ],
   },
   {

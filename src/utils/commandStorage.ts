@@ -15,7 +15,6 @@ const KEYS = {
   watched: "boards2027_cc_watched_topics_v1",
   srs: "boards2027_cc_flashcard_srs_v1",
   pyq: "boards2027_cc_pyq_attempts_v1",
-  planner: "boards2027_cc_planner_days_v1",
   focus: "boards2027_cc_focus_sessions_v1",
   xp: "boards2027_cc_xp_v1",
   unlocks: "boards2027_cc_unlocks_v1",
@@ -64,12 +63,6 @@ export const commandStorage = {
 
   loadPyqAttempts: (): PyqAttempt[] => readJson<PyqAttempt[]>(KEYS.pyq, []),
   savePyqAttempts: (attempts: PyqAttempt[]) => writeJson(KEYS.pyq, attempts),
-
-  loadPlannerDays: (): PlannerDay[] | null => {
-    const saved = readJson<PlannerDay[] | null>(KEYS.planner, null);
-    return Array.isArray(saved) && saved.length > 0 ? saved : null;
-  },
-  savePlannerDays: (days: PlannerDay[]) => writeJson(KEYS.planner, days),
 
   loadFocusSessions: (): FocusSessionLog[] => readJson<FocusSessionLog[]>(KEYS.focus, []),
   saveFocusSessions: (sessions: FocusSessionLog[]) => writeJson(KEYS.focus, sessions),
@@ -143,7 +136,7 @@ export const commandStorage = {
       return { ok: false, error: "Backup root must be a JSON object." };
     }
     const obj = parsed as Partial<CommandBackupPayload>;
-    if (!Array.isArray(obj.masteredChapterIds) || !Array.isArray(obj.plannerDays)) {
+    if (!Array.isArray(obj.masteredChapterIds)) {
       return { ok: false, error: "Backup JSON is missing required study state fields." };
     }
     return {
@@ -156,7 +149,7 @@ export const commandStorage = {
         watchedTopicIds: Array.isArray(obj.watchedTopicIds) ? obj.watchedTopicIds : [],
         flashcardSrs: obj.flashcardSrs && typeof obj.flashcardSrs === "object" ? obj.flashcardSrs : {},
         pyqAttempts: Array.isArray(obj.pyqAttempts) ? obj.pyqAttempts : [],
-        plannerDays: obj.plannerDays,
+        plannerDays: Array.isArray(obj.plannerDays) ? obj.plannerDays : [],
         focusSessions: Array.isArray(obj.focusSessions) ? obj.focusSessions : [],
         xp: typeof obj.xp === "number" ? obj.xp : 0,
         unlockHistory: Array.isArray(obj.unlockHistory) ? obj.unlockHistory : [],

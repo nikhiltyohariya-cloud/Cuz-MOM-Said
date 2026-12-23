@@ -1,17 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SUBJECT_CONFIGS } from "../types/command";
-import { BUILTIN_PYQ_BANK } from "../data/commandData";
 import { BOARD_MAP_SETS } from "../data/boardLab/boardMapsData";
 import { PICTURE_QUESTIONS } from "../data/boardLab/pictureQuestionsData";
 import { GRAMMAR_CATEGORIES, GRAMMAR_EXERCISES } from "../data/boardLab/grammarPracticeData";
 import { computeAllExamCountdowns, formatClockTimer } from "./commandDates";
-import {
-  canAssignSubjectOnDay,
-  ensureDailyPyqSlots,
-  generateStudyPlan2027,
-  validatePlannerNoConflict,
-} from "./commandPlanner";
 import { reviewFlashcard } from "./commandSrs";
 import {
   STARTER_TOPIC_JSON_TEMPLATE,
@@ -36,111 +29,6 @@ test("SUBJECT_CONFIGS has exact 5 CBSE 2027 board dates and codes", () => {
   assert.equal(cd[0].code, "048");
   assert.equal(cd[0].daysToBoard, 48);
   assert.equal(formatClockTimer(1505), "25:05");
-});
-
-test("generateStudyPlan2027 spans Jan 1 2027 to Mar 27 2027 (86 days, 3 phases) with ZERO History + Pol Sci conflicts", () => {
-  const plan = generateStudyPlan2027([
-    { chapterId: "h1", subjectId: "history", title: "Theme 1" },
-    { chapterId: "p1", subjectId: "polsci", title: "Pol 1" },
-    { chapterId: "g1", subjectId: "geography", title: "Geo 1" },
-    { chapterId: "e1", subjectId: "english", title: "Eng 1" },
-    { chapterId: "pe1", subjectId: "pe", title: "PE 1" },
-  ]);
-  assert.equal(plan.length, 86);
-  assert.equal(plan[0].date, "2027-01-01");
-  assert.equal(plan[0].phase, "Phase 1 · Pre-Board 2 Revision & Daily PYQ Sprint");
-  const jan5 = plan.find((d) => d.date === "2027-01-05");
-  assert.equal(jan5?.phase, "Phase 2 · Pre-Board 2 Exam Window");
-  const jan14 = plan.find((d) => d.date === "2027-01-14");
-  assert.equal(jan14?.phase, "Phase 3 · Final Board Exam & Gap-Day Revision");
-  assert.equal(plan[plan.length - 1].date, "2027-03-27");
-  const check = validatePlannerNoConflict(plan);
-  assert.equal(check.valid, true);
-  assert.deepEqual(check.conflictDates, []);
-
-  // Every day must schedule 2 PYQ sessions: one morning and one evening
-  for (const day of plan) {
-    const morningPyqs = day.tasks.filter((t) => t.kind === "pyq" && t.slot === "morning");
-    const eveningPyqs = day.tasks.filter((t) => t.kind === "pyq" && t.slot === "evening");
-    assert.equal(morningPyqs.length, 1, `Expected 1 morning PYQ on ${day.date}`);
-    assert.equal(eveningPyqs.length, 1, `Expected 1 evening PYQ on ${day.date}`);
-    if (day.date <= "2027-03-05") {
-      assert.notEqual(
-        morningPyqs[0].subjectId,
-        eveningPyqs[0].subjectId,
-        `Expected 2 distinct PYQ subjects on ${day.date}`
-      );
-    }
-  }
-
-  // Verify manual guard blocks Pol Sci on History day
-  const blocked = canAssignSubjectOnDay(plan[0].tasks, "polsci");
-  assert.equal(blocked.allowed, false);
-  const allowed = canAssignSubjectOnDay(plan[0].tasks, "geography");
-  assert.equal(allowed.allowed, true);
-});
-
-test("ensureDailyPyqSlots migrates legacy plans to start 1 Jan 2027 (86d) without losing Jan 1+ progress", () => {
-  const legacyPlan = [
-    {
-      date: "2026-12-22",
-      phase: "Legacy Dec Day",
-      tasks: [
-        {
-          id: "dec-old",
-          subjectId: "history" as const,
-          chapterId: "h1",
-          title: "Old Dec Task",
-          kind: "learn" as const,
-          durationMinutes: 60,
-          completed: true,
-        },
-      ],
-    },
-    {
-      date: "2027-01-01",
-      phase: "Pre-Board 2 Sprint",
-      tasks: [
-        {
-          id: "old-h1",
-          subjectId: "history" as const,
-          chapterId: "h1",
-          title: "Ch. 1: Bricks, Beads and Bones",
-          kind: "learn" as const,
-          durationMinutes: 75,
-          completed: true,
-        },
-        {
-          id: "old-g1",
-          subjectId: "geography" as const,
-          chapterId: "g1",
-          title: "Ch. 1: Human Geography",
-          kind: "mindmap" as const,
-          durationMinutes: 50,
-          completed: false,
-        },
-      ],
-    },
-  ];
-  const migrated = ensureDailyPyqSlots(legacyPlan, undefined, [
-    { chapterId: "h1", subjectId: "history", title: "Theme 1" },
-    { chapterId: "p1", subjectId: "polsci", title: "Pol 1" },
-  ]);
-  assert.equal(migrated.length, 86);
-  assert.equal(migrated[0].date, "2027-01-01");
-  assert.equal(migrated.some((d) => d.date < "2027-01-01"), false);
-  const jan1 = migrated.find((d) => d.date === "2027-01-01")!;
-  assert.equal(jan1.phase, "Phase 1 · Pre-Board 2 Revision & Daily PYQ Sprint");
-  assert.equal(jan1.tasks.length, 4);
-  assert.equal(jan1.tasks.filter((t) => t.kind === "pyq" && t.slot === "morning").length, 1);
-  assert.equal(jan1.tasks.filter((t) => t.kind === "pyq" && t.slot === "evening").length, 1);
-  assert.equal(jan1.tasks.find((t) => t.id === "old-h1")?.completed, true);
-  assert.equal(validatePlannerNoConflict(migrated).valid, true);
-
-  // Idempotent on second call
-  const twice = ensureDailyPyqSlots(migrated);
-  assert.equal(twice.length, 86);
-  assert.equal(twice.find((d) => d.date === "2027-01-01")?.tasks.length, 4);
 });
 
 test("validateAndNormalizeTopicJson accepts starter schema and rejects bad payloads", () => {
@@ -196,60 +84,11 @@ test("XP curve, streaks, and multi-tier achievements calculate accurately", () =
     },
     []
   );
-  assert.equal(res.newLogs.length, 7);
-  assert.ok(res.bonusXp >= 400);
-});
-
-test("BUILTIN_PYQ_BANK contains 330 unique, valid CBSE Class 12 PYQs (66 per subject)", () => {
-  assert.equal(BUILTIN_PYQ_BANK.length, 330);
-
-  const ids = new Set<string>();
-  const prompts = new Set<string>();
-  const countBySubject: Record<string, { total: number; mcq: number; blueprint: number }> = {};
-
-  for (const q of BUILTIN_PYQ_BANK) {
-    assert.ok(!ids.has(q.id), `Duplicate PYQ id: ${q.id}`);
-    ids.add(q.id);
-
-    const normPrompt = q.question.trim().toLowerCase();
-    assert.ok(!prompts.has(normPrompt), `Duplicate PYQ prompt: ${q.id}`);
-    prompts.add(normPrompt);
-
-    const bucket = (countBySubject[q.subjectId] ??= { total: 0, mcq: 0, blueprint: 0 });
-    bucket.total += 1;
-
-    if (q.type === "mcq") {
-      bucket.mcq += 1;
-      assert.ok(Array.isArray(q.options) && q.options.length === 4, `MCQ options invalid: ${q.id}`);
-      assert.equal(new Set(q.options).size, 4, `Duplicate MCQ option in ${q.id}`);
-      assert.ok(
-        typeof q.correctIndex === "number" && q.correctIndex >= 0 && q.correctIndex < 4,
-        `Invalid correctIndex in ${q.id}`
-      );
-    } else {
-      bucket.blueprint += 1;
-      assert.ok(
-        Array.isArray(q.blueprintPoints) && q.blueprintPoints.length >= 3,
-        `Blueprint points invalid: ${q.id}`
-      );
-    }
-    assert.ok(q.answerKey.trim().length > 5, `Empty answerKey in ${q.id}`);
-  }
-
-  for (const sub of ["history", "polsci", "geography", "english", "pe"]) {
-    assert.equal(countBySubject[sub]?.total, 66, `${sub} should have 66 PYQs`);
-    assert.equal(countBySubject[sub]?.mcq, 40, `${sub} should have 40 MCQs`);
-    assert.equal(countBySubject[sub]?.blueprint, 26, `${sub} should have 26 Blueprints`);
-  }
-
-  // Legacy IDs preserved
-  for (const legacyId of ["pyq-hist-1", "pyq-pol-1", "pyq-geo-1", "pyq-eng-1", "pyq-pe-1"]) {
-    assert.ok(ids.has(legacyId), `Missing legacy PYQ ID ${legacyId}`);
-  }
+  assert.equal(res.newLogs.length, 5);
+  assert.ok(res.bonusXp >= 300);
 });
 
 test("Board Lab datasets: Maps, Picture Questions, and Grammar Practice are complete and valid", () => {
-  // 1. Maps
   assert.equal(BOARD_MAP_SETS.length, 6);
   const mapIds = new Set<string>();
   const pinIds = new Set<string>();
@@ -267,7 +106,6 @@ test("Board Lab datasets: Maps, Picture Questions, and Grammar Practice are comp
     }
   }
 
-  // 2. Picture Questions
   assert.equal(PICTURE_QUESTIONS.length, 20);
   const picIds = new Set<string>();
   for (const pq of PICTURE_QUESTIONS) {
@@ -279,7 +117,6 @@ test("Board Lab datasets: Maps, Picture Questions, and Grammar Practice are comp
     assert.ok(pq.subQuestions.length >= 2);
   }
 
-  // 3. Grammar Practice
   assert.equal(GRAMMAR_CATEGORIES.length, 6);
   assert.equal(GRAMMAR_EXERCISES.length, 36);
   const gramIds = new Set<string>();

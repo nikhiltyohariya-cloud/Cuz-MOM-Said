@@ -605,6 +605,96 @@ export const PHYSICAL_ED_CHAPTERS: Chapter[] = [
           },
         },
       },
+      {
+        id: "pe3-backpain",
+        number: 5,
+        title: "Back Pain & Arthritis: Tadasana, Vakrasana & Bhujangasana",
+        subtitle: "Spinal Mobility, Core Strength & Contraindications",
+        timeframe: "Lifestyle Disorder 5",
+        sceneKey: "pe-biomech",
+        hotspots: [
+          {
+            id: "hs-pe3-back-asanas",
+            label: "Tadasana, Ardha Matsyendrasana & Vakrasana",
+            x: 20,
+            y: 50,
+            dateOrPeriod: "Spinal Decompression",
+            keywords: ["Tadasana", "Vakrasana (Twisted Pose)", "Bhujangasana", "Gomukhasana"],
+            primarySource: "CBSE Unit III Back Pain & Arthritis Protocol",
+            examSummary:
+              "Sedentary desk habits and weak core muscles trigger chronic back pain and joint stiffness. Gentle spinal extensions (Bhujangasana, Shalabhasana, Tadasana) and seated twists (Vakrasana, Ardha Matsyendrasana) realign vertebrae and lubricate synovial joints.",
+            hinglishHook: "Back Pain Trio: Tadasana (stretch) + Vakrasana (twist) + Bhujangasana (extension)!",
+          },
+          {
+            id: "hs-pe3-back-benefit",
+            label: "Postural Mechanics & Core Support",
+            x: 50,
+            y: 19,
+            dateOrPeriod: "Ergonomic Recovery",
+            keywords: ["Disc Decompression", "Sciatica Relief", "Joint Flexibility", "Hamstring Stretch"],
+            primarySource: "CBSE Therapeutic Benefits for Lumbar Strain",
+            examSummary:
+              "Standing vertical extensions lengthen compressed intervertebral discs, while gentle prone extensions strengthen paraspinal erector muscles to support posture and reduce arthritis stiffness.",
+            hinglishHook: "Yoga spine discs ko decompress karta hai aur back muscles ko strong support deta hai!",
+          },
+          {
+            id: "hs-pe3-back-contra",
+            label: "Back Pain Safety Contraindications",
+            x: 80,
+            y: 50,
+            dateOrPeriod: "Avoid Acute Strain",
+            keywords: ["Avoid Deep Forward Bends", "No Sudden Jerks", "Slip Disc Caution", "Pregnancy Caution"],
+            primarySource: "Unit III Preventive Precautions",
+            examSummary:
+              "Patients with acute slip disc, recent spinal surgery, abdominal hernia, or severe arthritis inflammation must avoid deep twisting or aggressive backward arches without medical clearance.",
+            hinglishHook: "Alert: Acute slip disc ya hernia mein deep twists (Vakrasana) aur heavy back-bends avoid karo!",
+          },
+        ],
+        narrationCues: [
+          {
+            id: "cue-pe3-9",
+            hotspotId: "hs-pe3-back-asanas",
+            highlightTag: "Back Pain & Arthritis",
+            hinglishText:
+              "Unit 3 ka fifth lifestyle disorder hai Back Pain aur Arthritis! Iske liye Tadasana, Vakrasana, Ardha Matsyendrasana aur Bhujangasana spine flexibility aur posture restore karte hain.",
+          },
+          {
+            id: "cue-pe3-10",
+            hotspotId: "hs-pe3-back-benefit",
+            highlightTag: "Spinal Decompression",
+            hinglishText:
+              "Yeh asanas spine ke discs ko gentle space dete hain, back muscles strong banate hain aur joints ki stiffness kam karte hain.",
+          },
+          {
+            id: "cue-pe3-11",
+            hotspotId: "hs-pe3-back-contra",
+            highlightTag: "Precautions",
+            hinglishText:
+              "Bas yaad rakhna — acute slip disc, recent surgery ya abdominal hernia mein deep spinal twists aur sudden jerks bilkul avoid karein!",
+          },
+        ],
+        examNotes: {
+          keyTerms: [
+            { term: "Vakrasana", definition: "Simplified seated half-spinal twist improving vertebral flexibility and relieving back stiffness." },
+            { term: "Arthritis", definition: "Joint inflammation causing pain and stiffness alleviated by low-impact joint-mobilising asanas." },
+          ],
+          importantDates: [],
+          primarySources: ["CBSE Unit III Back Pain & Arthritis Module"],
+          hinglishRecallHook: "Back Pain = Tadasana + Vakrasana + Bhujangasana; Avoid in acute slip disc/hernia!",
+          fiveMarkBlueprint: {
+            question: "Explain the causes of Back Pain and describe how Bhujangasana and Vakrasana help relieve it.",
+            intro: "Chronic back pain stems from poor sitting posture, weak core muscles, obesity, and prolonged desk strain.",
+            points: [
+              "Vakrasana Procedure: Sit with legs extended, bend one knee beside the opposite knee, twist torso gently looking over shoulder.",
+              "Vakrasana Benefit: Releases spinal stiffness, tones abdominal muscles, and improves hip mobility.",
+              "Bhujangasana Procedure: Lie prone and gently raise head and chest on inhalation while keeping navel low.",
+              "Spinal Strength: Strengthens lumbar muscles, decompresses discs, and counters forward-slouch strain.",
+              "Contraindications: Avoid both in acute slipped disc, abdominal hernia, recent back surgery, and pregnancy.",
+            ],
+            conclusion: "Consistent gentle yoga paired with ergonomic posture prevents recurring spinal pain.",
+          },
+        },
+      },
     ],
   },
   {

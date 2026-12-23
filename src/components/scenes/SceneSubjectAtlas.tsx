@@ -76,6 +76,112 @@ const SCENE_PALETTES: Record<SubjectId, PaletteConfig> = {
   },
 };
 
+type Archetype =
+  | "timeline"
+  | "route"
+  | "architecture"
+  | "geopolitics"
+  | "metrics"
+  | "cycle"
+  | "arc"
+  | "constellation"
+  | "biomech";
+
+function getArchetype(sceneKey: AtlasSceneKey): Archetype {
+  switch (sceneKey) {
+    case "hist-timeline":
+      return "timeline";
+    case "hist-route":
+    case "geo-spatial":
+      return "route";
+    case "hist-archive":
+    case "pol-constitution":
+      return "architecture";
+    case "pol-geopolitics":
+    case "pol-diplomacy":
+      return "geopolitics";
+    case "geo-metrics":
+    case "pe-training":
+      return "metrics";
+    case "geo-system":
+    case "pe-nutrition":
+      return "cycle";
+    case "eng-arc":
+      return "arc";
+    case "eng-motifs":
+    case "eng-rhetoric":
+      return "constellation";
+    case "pe-biomech":
+      return "biomech";
+  }
+}
+
+interface NodeSlot {
+  cx: number;
+  cy: number;
+  w: number;
+  h: number;
+}
+
+function getLayoutSlots(archetype: Archetype): NodeSlot[] {
+  switch (archetype) {
+    case "timeline":
+      return [
+        { cx: 200, cy: 166, w: 266, h: 158 },
+        { cx: 500, cy: 354, w: 266, h: 158 },
+        { cx: 800, cy: 166, w: 266, h: 158 },
+      ];
+    case "route":
+      return [
+        { cx: 200, cy: 344, w: 266, h: 158 },
+        { cx: 500, cy: 168, w: 266, h: 158 },
+        { cx: 800, cy: 336, w: 266, h: 158 },
+      ];
+    case "architecture":
+      return [
+        { cx: 200, cy: 260, w: 262, h: 274 },
+        { cx: 500, cy: 260, w: 262, h: 274 },
+        { cx: 800, cy: 260, w: 262, h: 274 },
+      ];
+    case "geopolitics":
+      return [
+        { cx: 208, cy: 170, w: 266, h: 158 },
+        { cx: 500, cy: 354, w: 266, h: 158 },
+        { cx: 792, cy: 170, w: 266, h: 158 },
+      ];
+    case "metrics":
+      return [
+        { cx: 208, cy: 344, w: 260, h: 156 },
+        { cx: 500, cy: 258, w: 260, h: 156 },
+        { cx: 792, cy: 172, w: 260, h: 156 },
+      ];
+    case "cycle":
+      return [
+        { cx: 500, cy: 168, w: 266, h: 156 },
+        { cx: 208, cy: 352, w: 266, h: 156 },
+        { cx: 792, cy: 352, w: 266, h: 156 },
+      ];
+    case "arc":
+      return [
+        { cx: 200, cy: 348, w: 264, h: 156 },
+        { cx: 500, cy: 170, w: 264, h: 156 },
+        { cx: 800, cy: 342, w: 264, h: 156 },
+      ];
+    case "constellation":
+      return [
+        { cx: 208, cy: 172, w: 264, h: 156 },
+        { cx: 500, cy: 354, w: 264, h: 156 },
+        { cx: 792, cy: 172, w: 264, h: 156 },
+      ];
+    case "biomech":
+      return [
+        { cx: 200, cy: 342, w: 264, h: 156 },
+        { cx: 500, cy: 170, w: 264, h: 156 },
+        { cx: 800, cy: 342, w: 264, h: 156 },
+      ];
+  }
+}
+
 function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
@@ -92,7 +198,8 @@ function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
         lines.push(current);
         if (lines.length === maxLines) {
           const prev = lines[maxLines - 1];
-          lines[maxLines - 1] = prev.length > maxChars - 1 ? `${prev.slice(0, maxChars - 1)}…` : `${prev}…`;
+          lines[maxLines - 1] =
+            prev.length > maxChars - 1 ? `${prev.slice(0, maxChars - 1)}…` : `${prev}…`;
           return lines;
         }
       }
@@ -106,144 +213,236 @@ function wrapLines(text: string, maxChars: number, maxLines: number): string[] {
   return lines;
 }
 
-function renderCardMiniDiagram(
-  sceneKey: AtlasSceneKey,
-  idx: number,
-  cx: number,
-  cy: number,
-  accent: string,
-  secondary: string,
-  isHighlighted: boolean
+function renderStageSubstrate(
+  archetype: Archetype,
+  palette: PaletteConfig,
+  topicTitle: string,
+  slots: NodeSlot[]
 ) {
-  const strokeMain = isHighlighted ? accent : secondary;
-
-  switch (sceneKey) {
-    case "hist-timeline":
-    case "hist-archive":
+  switch (archetype) {
+    case "timeline":
       return (
         <g aria-hidden="true">
-          <rect
-            x={cx - 46}
-            y={cy - 24}
-            width="92"
-            height="48"
-            rx="6"
-            fill="#f5efe2"
-            stroke={strokeMain}
-            strokeWidth="1.6"
+          {/* Chronological Spine at y=268 */}
+          <line x1="90" y1="268" x2="910" y2="268" stroke="#2c221e" strokeWidth="3" strokeOpacity="0.24" />
+          <path
+            d="M 100 268 L 900 268"
+            fill="none"
+            stroke={palette.accent}
+            strokeWidth="3"
+            strokeDasharray="10 6"
+            className="anim-route-flow"
           />
-          <circle cx={cx - 24} cy={cy} r="12" fill="none" stroke={accent} strokeWidth="1.6" className="anim-seal-sway" />
-          <line x1={cx - 4} y1={cy - 10} x2={cx + 36} y2={cy - 10} stroke={secondary} strokeWidth="2" />
-          <line x1={cx - 4} y1={cy} x2={cx + 30} y2={cy} stroke={secondary} strokeWidth="1.5" opacity="0.7" />
-          <line x1={cx - 4} y1={cy + 10} x2={cx + 22} y2={cy + 10} stroke={secondary} strokeWidth="1.5" opacity="0.55" />
+          <polygon points="906,262 920,268 906,274" fill={palette.accent} />
+          {/* Connectors from Timeline Spine to Alternating Milestone Plaques */}
+          <line x1="200" y1="246" x2="200" y2="268" stroke={palette.accent} strokeWidth="2" />
+          <line x1="500" y1="268" x2="500" y2="292" stroke={palette.secondary} strokeWidth="2" />
+          <line x1="800" y1="246" x2="800" y2="268" stroke={palette.accent} strokeWidth="2" />
+          <circle cx="200" cy="268" r="8" fill="#faf6ed" stroke={palette.accent} strokeWidth="2.5" />
+          <circle cx="500" cy="268" r="8" fill="#faf6ed" stroke={palette.secondary} strokeWidth="2.5" />
+          <circle cx="800" cy="268" r="8" fill="#faf6ed" stroke={palette.accent} strokeWidth="2.5" />
+          <text x="96" y="258" fill="#5a4a42" fontSize="10" fontWeight="700">
+            ORIGIN
+          </text>
+          <text x="904" y="256" textAnchor="end" fill="#5a4a42" fontSize="10" fontWeight="700">
+            OUTCOME
+          </text>
         </g>
       );
 
-    case "hist-route":
-    case "pol-geopolitics":
-    case "geo-spatial":
+    case "route":
       return (
         <g aria-hidden="true">
-          <rect x={cx - 56} y={cy - 26} width="112" height="52" rx="8" fill="#f5efe2" stroke={strokeMain} strokeWidth="1.5" />
-          <line x1={cx - 48} y1={cy - 6} x2={cx + 48} y2={cy - 6} stroke={secondary} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.5" />
-          <line x1={cx} y1={cy - 22} x2={cx} y2={cy + 22} stroke={secondary} strokeWidth="0.8" strokeDasharray="3 3" opacity="0.5" />
+          {/* Subtle Topographic Graticule & Contour Lines */}
+          <ellipse cx="500" cy="285" rx="390" ry="175" fill="none" stroke={palette.secondary} strokeOpacity="0.14" strokeDasharray="4 6" />
+          <ellipse cx="500" cy="285" rx="260" ry="118" fill="none" stroke={palette.secondary} strokeOpacity="0.18" />
+          {/* Compass Rose */}
+          <g transform="translate(895, 134)">
+            <circle r="24" fill="#faf6ed" stroke={palette.secondary} strokeWidth="1.4" strokeOpacity="0.55" />
+            <polygon points="0,-18 4,-4 18,0 4,4 0,18 -4,4 -18,0 -4,-4" fill={palette.accent} opacity="0.8" />
+            <text x="0" y="-27" textAnchor="middle" fill="#5a4a42" fontSize="9.5" fontWeight="700">N</text>
+          </g>
+          {/* Animated Route Curves Connecting the 3 Hubs */}
           <path
-            d={`M ${cx - 38} ${cy + 12} Q ${cx} ${cy - 20} ${cx + 38} ${cy + 6}`}
+            d={`M ${slots[0].cx} ${slots[0].cy - 76} Q 340 165 ${slots[1].cx} ${slots[1].cy}`}
             fill="none"
-            stroke={accent}
+            stroke={palette.accent}
+            strokeWidth="2.8"
+            strokeDasharray="8 6"
+            className="anim-route-flow"
+          />
+          <path
+            d={`M ${slots[1].cx} ${slots[1].cy} Q 660 165 ${slots[2].cx} ${slots[2].cy - 76}`}
+            fill="none"
+            stroke={palette.secondary}
+            strokeWidth="2.8"
+            strokeDasharray="8 6"
+            className="anim-route-flow"
+          />
+        </g>
+      );
+
+    case "architecture":
+      return (
+        <g aria-hidden="true">
+          {/* Classical Constitutional / Archival Pediment */}
+          <polygon
+            points="72,148 500,88 928,148"
+            fill="#ebe2cf"
+            stroke={palette.accent}
             strokeWidth="2.2"
-            strokeDasharray="6 4"
-            className="anim-route-flow"
           />
-          <circle cx={cx - 38} cy={cy + 12} r="4.5" fill={accent} />
-          <circle cx={cx + 38} cy={cy + 6} r="4.5" fill={secondary} />
+          <text x="500" y="133" textAnchor="middle" fill={palette.accent} fontSize="11.5" fontWeight="700" letterSpacing="0.8">
+            {wrapLines(topicTitle.toUpperCase(), 58, 1)[0]}
+          </text>
+          <rect x="64" y="148" width="872" height="12" rx="3" fill={palette.accent} opacity="0.85" />
+          {/* Foundation Plinth */}
+          <rect x="64" y="440" width="872" height="16" rx="4" fill="#2c221e" opacity="0.85" />
+          <rect x="84" y="456" width="832" height="10" rx="2" fill={palette.secondary} opacity="0.65" />
         </g>
       );
 
-    case "pol-constitution":
-    case "eng-rhetoric":
+    case "geopolitics":
       return (
         <g aria-hidden="true">
-          <path d={`M ${cx - 48} ${cy - 6} L ${cx} ${cy - 26} L ${cx + 48} ${cy - 6} Z`} fill="#ebe2cf" stroke={strokeMain} strokeWidth="1.6" />
-          <rect x={cx - 38} y={cy - 4} width="12" height="26" rx="2" fill="#f5efe2" stroke={secondary} strokeWidth="1.4" />
-          <rect x={cx - 6} y={cy - 4} width="12" height="26" rx="2" fill="#f5efe2" stroke={accent} strokeWidth="1.6" />
-          <rect x={cx + 26} y={cy - 4} width="12" height="26" rx="2" fill="#f5efe2" stroke={secondary} strokeWidth="1.4" />
-          <line x1={cx - 50} y1={cy + 24} x2={cx + 50} y2={cy + 24} stroke={strokeMain} strokeWidth="2.4" />
-        </g>
-      );
-
-    case "pol-diplomacy":
-    case "pe-nutrition":
-      return (
-        <g aria-hidden="true">
-          <circle cx={cx - 16} cy={cy} r="20" fill="none" stroke={accent} strokeWidth="2.4" className="anim-seal-sway" />
-          <circle cx={cx + 16} cy={cy} r="20" fill="none" stroke={secondary} strokeWidth="2.4" className="anim-seal-sway" />
-          <circle cx={cx} cy={cy} r="5.5" fill={accent} />
-        </g>
-      );
-
-    case "geo-metrics":
-    case "pe-training": {
-      const h1 = idx === 0 ? 18 : idx === 1 ? 26 : 36;
-      const h2 = idx === 0 ? 30 : idx === 1 ? 38 : 22;
-      const h3 = idx === 0 ? 40 : idx === 1 ? 24 : 42;
-      return (
-        <g aria-hidden="true">
-          <line x1={cx - 52} y1={cy + 22} x2={cx + 52} y2={cy + 22} stroke="#5a4a42" strokeWidth="1.6" />
-          <rect x={cx - 38} y={cy + 22 - h1} width="16" height={h1} rx="3" fill={secondary} opacity="0.75" />
-          <rect x={cx - 8} y={cy + 22 - h2} width="16" height={h2} rx="3" fill={accent} />
-          <rect x={cx + 22} y={cy + 22 - h3} width="16" height={h3} rx="3" fill="#c29b48" />
-          <polyline
-            points={`${cx - 30},${cy + 16 - h1} ${cx},${cy + 16 - h2} ${cx + 30},${cy + 16 - h3}`}
-            fill="none"
-            stroke="#2c221e"
-            strokeWidth="1.6"
-          />
-        </g>
-      );
-    }
-
-    case "geo-system":
-      return (
-        <g aria-hidden="true">
-          <circle cx={cx - 22} cy={cy} r="18" fill="none" stroke={accent} strokeWidth="2.2" strokeDasharray="5 3" className="anim-route-flow" />
-          <circle cx={cx + 22} cy={cy} r="18" fill="none" stroke={secondary} strokeWidth="2.2" strokeDasharray="5 3" className="anim-route-flow" />
-          <circle cx={cx - 22} cy={cy} r="5" fill={accent} />
-          <circle cx={cx + 22} cy={cy} r="5" fill={secondary} />
-        </g>
-      );
-
-    case "eng-arc":
-    case "eng-motifs":
-      return (
-        <g aria-hidden="true">
+          {/* Concentric Strategic Radar */}
+          <circle cx="500" cy="276" r="185" fill="none" stroke={palette.accent} strokeOpacity="0.14" strokeWidth="1.5" />
+          <circle cx="500" cy="276" r="115" fill="none" stroke={palette.secondary} strokeOpacity="0.2" strokeDasharray="5 5" />
+          <circle cx="500" cy="252" r="24" fill={palette.accentSoft} stroke={palette.accent} strokeWidth="2" />
+          <text x="500" y="256" textAnchor="middle" fill={palette.accent} fontSize="10" fontWeight="700">AXIS</text>
+          {/* Triangle Diplomatic Vectors */}
           <path
-            d={`M ${cx - 52} ${cy + 18} Q ${cx} ${cy - 30} ${cx + 52} ${cy + 16}`}
+            d={`M ${slots[0].cx + 80} ${slots[0].cy} L ${slots[2].cx - 80} ${slots[2].cy}`}
             fill="none"
-            stroke={accent}
-            strokeWidth="2.6"
-            strokeDasharray="6 4"
+            stroke={palette.accent}
+            strokeWidth="2.4"
+            strokeDasharray="7 5"
             className="anim-route-flow"
           />
-          <circle cx={cx} cy={cy - 6} r="7" fill="#faf6ed" stroke={secondary} strokeWidth="2" />
-          <circle cx={cx - 46} cy={cy + 14} r="4" fill={accent} />
-          <circle cx={cx + 46} cy={cy + 14} r="4" fill={accent} />
+          <path
+            d={`M ${slots[0].cx + 30} ${slots[0].cy + 77} L ${slots[1].cx - 90} ${slots[1].cy}`}
+            fill="none"
+            stroke={palette.secondary}
+            strokeWidth="2.2"
+            strokeDasharray="6 5"
+            className="anim-route-flow"
+          />
+          <path
+            d={`M ${slots[2].cx - 30} ${slots[2].cy + 77} L ${slots[1].cx + 90} ${slots[1].cy}`}
+            fill="none"
+            stroke={palette.secondary}
+            strokeWidth="2.2"
+            strokeDasharray="6 5"
+            className="anim-route-flow"
+          />
         </g>
       );
 
-    case "pe-biomech":
+    case "metrics":
       return (
         <g aria-hidden="true">
-          <line x1={cx - 46} y1={cy + 14} x2={cx + 46} y2={cy - 12} stroke="#2c221e" strokeWidth="3" strokeLinecap="round" />
-          <polygon points={`${cx - 10},${cy + 24} ${cx},${cy + 4} ${cx + 10},${cy + 24}`} fill={accent} />
+          {/* Coordinate Axis Grid */}
+          <line x1="72" y1="100" x2="72" y2="450" stroke="#2c221e" strokeWidth="2" strokeOpacity="0.35" />
+          <line x1="72" y1="450" x2="928" y2="450" stroke="#2c221e" strokeWidth="2" strokeOpacity="0.35" />
+          {[180, 270, 360].map((y) => (
+            <line key={y} x1="72" y1={y} x2="928" y2={y} stroke="#2c221e" strokeOpacity="0.08" strokeDasharray="4 4" />
+          ))}
+          {/* Ascending Data Bars Behind Metric Nodes */}
+          <rect x="145" y="428" width="140" height="22" rx="3" fill={palette.secondary} opacity="0.28" />
+          <rect x="430" y="342" width="140" height="108" rx="3" fill={palette.accent} opacity="0.2" />
+          <rect x="715" y="254" width="140" height="196" rx="3" fill="#c29b48" opacity="0.24" />
+          {/* Ascending Trend Polyline */}
           <path
-            d={`M ${cx - 38} ${cy + 8} Q ${cx + 4} ${cy - 28} ${cx + 42} ${cy - 12}`}
+            d="M 215 280 Q 380 230 500 192 T 785 106"
             fill="none"
-            stroke={secondary}
-            strokeWidth="2"
-            strokeDasharray="5 4"
+            stroke={palette.accent}
+            strokeWidth="3"
+            strokeDasharray="8 5"
             className="anim-route-flow"
           />
+          <polygon points="778,100 794,104 784,116" fill={palette.accent} />
+        </g>
+      );
+
+    case "cycle":
+      return (
+        <g aria-hidden="true">
+          {/* Continuous Circular Feedback Orbital Loop */}
+          <circle
+            cx="500"
+            cy="288"
+            r="146"
+            fill="none"
+            stroke={palette.accent}
+            strokeWidth="3.2"
+            strokeDasharray="10 6"
+            className="anim-route-flow"
+            opacity="0.7"
+          />
+          <circle cx="500" cy="288" r="46" fill={palette.secondarySoft} stroke={palette.secondary} strokeWidth="2" />
+          <text x="500" y="285" textAnchor="middle" fill={palette.secondary} fontSize="10.5" fontWeight="700">CORE</text>
+          <text x="500" y="299" textAnchor="middle" fill="#5a4a42" fontSize="9.5" fontWeight="600">CYCLE</text>
+        </g>
+      );
+
+    case "arc":
+      return (
+        <g aria-hidden="true">
+          {/* Freytag Dramatic Plot Curve */}
+          <line x1="84" y1="436" x2="916" y2="436" stroke="#2c221e" strokeOpacity="0.16" strokeDasharray="4 4" />
+          <path
+            d="M 100 410 C 260 390, 360 118, 500 118 C 640 118, 740 375, 900 398"
+            fill="none"
+            stroke={palette.accent}
+            strokeWidth="3.5"
+            strokeDasharray="9 5"
+            className="anim-route-flow"
+          />
+          <circle cx="500" cy="118" r="7" fill={palette.accent} />
+          <text x="128" y="426" fill="#5a4a42" fontSize="10" fontWeight="700">EXPOSITION</text>
+          <text x="500" y="102" textAnchor="middle" fill={palette.accent} fontSize="10.5" fontWeight="700">CLIMAX APEX</text>
+          <text x="872" y="426" textAnchor="end" fill="#5a4a42" fontSize="10" fontWeight="700">RESOLUTION</text>
+        </g>
+      );
+
+    case "constellation":
+      return (
+        <g aria-hidden="true">
+          <circle cx="500" cy="264" r="34" fill={palette.accentSoft} stroke={palette.accent} strokeWidth="2.2" />
+          <text x="500" y="268" textAnchor="middle" fill={palette.accent} fontSize="10.5" fontWeight="700">MOTIF</text>
+          {slots.map((s, i) => (
+            <line
+              key={i}
+              x1="500"
+              y1="264"
+              x2={s.cx}
+              y2={s.cy}
+              stroke={palette.secondary}
+              strokeWidth="2.2"
+              strokeDasharray="6 5"
+              className="anim-route-flow"
+            />
+          ))}
+        </g>
+      );
+
+    case "biomech":
+      return (
+        <g aria-hidden="true">
+          {/* Parabolic Trajectory & Lever Triangle */}
+          <line x1="72" y1="436" x2="928" y2="436" stroke="#2c221e" strokeWidth="2" strokeOpacity="0.3" />
+          <path
+            d="M 135 426 Q 500 54 865 426"
+            fill="none"
+            stroke={palette.accent}
+            strokeWidth="3"
+            strokeDasharray="8 5"
+            className="anim-route-flow"
+          />
+          <polygon points="484,436 500,404 516,436" fill={palette.secondary} opacity="0.7" />
+          <text x="500" y="452" textAnchor="middle" fill="#5a4a42" fontSize="10" fontWeight="700">
+            FORCE · FULCRUM · MOMENTUM
+          </text>
         </g>
       );
   }
@@ -259,17 +458,28 @@ export function SceneSubjectAtlas({
   onSelectHotspot,
 }: SceneSubjectAtlasProps) {
   const palette = SCENE_PALETTES[chapter.subjectId];
+  const archetype = getArchetype(sceneKey);
+  const slots = getLayoutSlots(archetype);
   const highlightedId = activeHotspotId ?? syncedHotspotId;
   const visibleHotspots = hotspots.slice(0, 3);
-  const columnCenters = [200, 500, 800];
-
   const subtitleLines = wrapLines(topic.subtitle || chapter.overview, 86, 1);
+  const cornerPinHotspots = visibleHotspots.map((hs, idx) => {
+    const slot = slots[idx] ?? { cx: 500, cy: 280, w: 264, h: 156 };
+    const cardX = slot.cx - slot.w / 2;
+    const cardY = slot.cy - slot.h / 2;
+    return {
+      ...hs,
+      x: Math.round(((cardX + 10) / 10) * 10) / 10,
+      y: Math.round(((cardY + 2) / 5.4) * 10) / 10,
+    };
+  });
 
   return (
     <SceneStageFrame
-      hotspots={hotspots}
+      hotspots={cornerPinHotspots}
       activeHotspotId={activeHotspotId}
       syncedHotspotId={syncedHotspotId}
+      compactPins={true}
       onSelectHotspot={onSelectHotspot}
     >
       <svg
@@ -280,18 +490,18 @@ export function SceneSubjectAtlas({
       >
         <defs>
           <pattern id="atlasGrid" width="40" height="40" patternUnits="userSpaceOnUse">
-            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2c221e" strokeOpacity="0.045" strokeWidth="1" />
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2c221e" strokeOpacity="0.04" strokeWidth="1" />
           </pattern>
         </defs>
 
         <rect width="1000" height="540" fill="url(#atlasGrid)" />
 
-        {/* Archival Header Strip (sits safely above hotspot pin rail at y=119) */}
+        {/* Archival Header Strip */}
         <rect
           x="64"
-          y="16"
+          y="14"
           width="872"
-          height="66"
+          height="58"
           rx="10"
           fill="#faf6ed"
           stroke={palette.accent}
@@ -300,79 +510,37 @@ export function SceneSubjectAtlas({
         />
         <text
           x="84"
-          y="40"
+          y="35"
           fill={palette.accent}
-          fontSize="11.5"
+          fontSize="11"
           fontWeight="700"
           letterSpacing="0.8"
         >
           {`${palette.badgeLabel.toUpperCase()} · ${chapter.bookLabel.toUpperCase()} · CH. ${chapter.chapterNumber}`}
         </text>
-        <text x="84" y="66" fill="#2c221e" fontSize="16" fontWeight="700">
+        <text x="84" y="59" fill="#2c221e" fontSize="15" fontWeight="700">
           {subtitleLines[0] ?? topic.title}
         </text>
-        <text x="916" y="42" textAnchor="end" fill="#5a4a42" fontSize="11.5" fontWeight="600">
+        <text x="916" y="37" textAnchor="end" fill="#5a4a42" fontSize="11" fontWeight="600">
           {topic.timeframe}
         </text>
 
-        {/* Thematic Flow Rail aligned behind Hotspot Pins at y=119 */}
-        {visibleHotspots.length > 1 && (
-          <g aria-hidden="true">
-            <path
-              d={
-                sceneKey === "eng-arc"
-                  ? "M 200 119 Q 350 96 500 119 Q 650 96 800 119"
-                  : "M 200 119 L 800 119"
-              }
-              fill="none"
-              stroke={palette.accent}
-              strokeWidth="2.5"
-              strokeDasharray="8 6"
-              className="anim-route-flow"
-              opacity="0.7"
-            />
-            {visibleHotspots.map((hs, idx) => {
-              const cx = columnCenters[idx] ?? 500;
-              const isActive = highlightedId === hs.id;
-              return (
-                <g key={`rail-${hs.id}`}>
-                  <line
-                    x1={cx}
-                    y1="126"
-                    x2={cx}
-                    y2="152"
-                    stroke={isActive ? palette.accent : "#2c221e"}
-                    strokeOpacity={isActive ? 0.9 : 0.25}
-                    strokeWidth={isActive ? 2.4 : 1.4}
-                  />
-                  <circle
-                    cx={cx}
-                    cy="119"
-                    r="16"
-                    fill="#faf6ed"
-                    stroke={isActive ? palette.accent : palette.secondary}
-                    strokeWidth={isActive ? 2.5 : 1.5}
-                  />
-                </g>
-              );
-            })}
-          </g>
-        )}
+        {/* Subject-Specific 2D Visual Substrate */}
+        {renderStageSubstrate(archetype, palette, topic.title, slots)}
 
-        {/* 3 Thematic Concept Cards */}
+        {/* Positioned Interactive Concept Plaques Matched to 2D Coordinates */}
         {visibleHotspots.map((hs, idx) => {
-          const cx = columnCenters[idx] ?? 500;
-          const cardX = cx - 136;
-          const cardY = 146;
-          const cardW = 272;
-          const cardH = 306;
+          const slot = slots[idx] ?? { cx: 500, cy: 280, w: 256, h: 150 };
+          const cardX = slot.cx - slot.w / 2;
+          const cardY = slot.cy - slot.h / 2;
           const isHighlighted = highlightedId === hs.id;
           const isDimmed = Boolean(highlightedId) && !isHighlighted;
+          const isTall = slot.h > 200;
 
-          const titleLines = wrapLines(hs.label, 25, 2);
-          const summaryLines = wrapLines(hs.examSummary, 36, 3);
-          const sourceLines = wrapLines(hs.primarySource, 34, 1);
+          const titleLines = wrapLines(hs.label, 27, 2);
+          const summaryLines = wrapLines(hs.examSummary, isTall ? 35 : 37, isTall ? 5 : 3);
           const keywordLine = wrapLines(hs.keywords.slice(0, 3).join(" · "), 34, 1)[0] ?? "";
+          const sourceLine = wrapLines(hs.primarySource, 34, 1)[0] ?? "";
 
           return (
             <g
@@ -384,101 +552,87 @@ export function SceneSubjectAtlas({
               <rect
                 x={cardX}
                 y={cardY}
-                width={cardW}
-                height={cardH}
-                rx="12"
+                width={slot.w}
+                height={slot.h}
+                rx="11"
                 fill={isHighlighted ? palette.accentSoft : "#faf6ed"}
                 stroke={isHighlighted ? palette.accent : "#2c221e"}
-                strokeOpacity={isHighlighted ? 0.95 : 0.22}
-                strokeWidth={isHighlighted ? 2.4 : 1.5}
+                strokeOpacity={isHighlighted ? 0.95 : 0.25}
+                strokeWidth={isHighlighted ? 2.5 : 1.5}
               />
 
-              {/* Top Mini Diagram Box inside Card */}
-              <rect
-                x={cardX + 14}
-                y={cardY + 12}
-                width={cardW - 28}
-                height="64"
-                rx="8"
-                fill={isHighlighted ? "#faf6ed" : "#f5efe2"}
-                stroke="#2c221e"
-                strokeOpacity="0.1"
-              />
-              {renderCardMiniDiagram(
-                sceneKey,
-                idx,
-                cx,
-                cardY + 44,
-                palette.accent,
-                palette.secondary,
-                isHighlighted
+              {isTall && (
+                <g aria-hidden="true">
+                  <line x1={cardX + 22} y1={cardY + 12} x2={cardX + 22} y2={cardY + slot.h - 12} stroke={palette.accent} strokeOpacity="0.14" strokeWidth="2" />
+                  <line x1={cardX + slot.w - 22} y1={cardY + 12} x2={cardX + slot.w - 22} y2={cardY + slot.h - 12} stroke={palette.accent} strokeOpacity="0.14" strokeWidth="2" />
+                </g>
               )}
 
-              {/* Period / Date Tag */}
+              {/* Step & Period Tag */}
               <rect
-                x={cardX + 14}
-                y={cardY + 84}
-                width={cardW - 28}
-                height="20"
+                x={cardX + 20}
+                y={cardY + 8}
+                width={slot.w - 30}
+                height="19"
                 rx="5"
                 fill={palette.secondarySoft}
               />
               <text
-                x={cx}
-                y={cardY + 98}
+                x={slot.cx + 5}
+                y={cardY + 21}
                 textAnchor="middle"
                 fill={palette.secondary}
-                fontSize="10.5"
+                fontSize="10"
                 fontWeight="700"
               >
-                {wrapLines(hs.dateOrPeriod, 34, 1)[0] ?? hs.dateOrPeriod}
+                {wrapLines(hs.dateOrPeriod, 32, 1)[0]}
               </text>
 
-              {/* Hotspot Title */}
-              {titleLines.map((line, lineIdx) => (
+              {/* Node Heading */}
+              {titleLines.map((line, lIdx) => (
                 <text
-                  key={`t-${lineIdx}`}
-                  x={cx}
-                  y={cardY + 124 + lineIdx * 17}
+                  key={`t-${lIdx}`}
+                  x={slot.cx}
+                  y={cardY + 42 + lIdx * 15}
                   textAnchor="middle"
                   fill="#2c221e"
-                  fontSize="14"
+                  fontSize="12.5"
                   fontWeight="700"
                 >
                   {line}
                 </text>
               ))}
 
-              {/* Exam Summary Excerpt */}
-              {summaryLines.map((line, lineIdx) => (
+              {/* Crisp Summary Excerpt */}
+              {summaryLines.map((line, lIdx) => (
                 <text
-                  key={`s-${lineIdx}`}
-                  x={cardX + 16}
-                  y={cardY + 164 + lineIdx * 16}
+                  key={`s-${lIdx}`}
+                  x={cardX + 13}
+                  y={cardY + (titleLines.length > 1 ? 74 : 62) + lIdx * 13.5}
                   fill="#5a4a42"
-                  fontSize="11.2"
+                  fontSize="10.4"
                 >
                   {line}
                 </text>
               ))}
 
-              {/* Keywords Strip */}
+              {/* Keywords Footer Strip */}
               {keywordLine && (
                 <g>
                   <rect
-                    x={cardX + 14}
-                    y={cardY + 216}
-                    width={cardW - 28}
-                    height="24"
-                    rx="5"
+                    x={cardX + 12}
+                    y={cardY + slot.h - (isTall ? 56 : 32)}
+                    width={slot.w - 24}
+                    height="22"
+                    rx="4"
                     fill="#ebe2cf"
                   />
                   <text
-                    x={cx}
-                    y={cardY + 232}
+                    x={slot.cx}
+                    y={cardY + slot.h - (isTall ? 41 : 17)}
                     textAnchor="middle"
                     fill={palette.accent}
-                    fontSize="10.5"
+                    fontSize="10"
                     fontWeight="700"
                   >
                     {keywordLine}
@@ -486,35 +640,17 @@ export function SceneSubjectAtlas({
                 </g>
               )}
 
-              {/* Primary Source Footer */}
-              <line
-                x1={cardX + 16}
-                y1={cardY + 252}
-                x2={cardX + cardW - 16}
-                y2={cardY + 252}
-                stroke="#2c221e"
-                strokeOpacity="0.1"
-              />
-              <text
-                x={cardX + 16}
-                y={cardY + 268}
-                fill="#8b6b23"
-                fontSize="9.5"
-                fontWeight="700"
-              >
-                NCERT EVIDENCE
-              </text>
-              {sourceLines.map((line, lineIdx) => (
+              {isTall && sourceLine && (
                 <text
-                  key={`src-${lineIdx}`}
-                  x={cardX + 16}
-                  y={cardY + 284 + lineIdx * 13}
-                  fill="#2c221e"
-                  fontSize="10"
+                  x={slot.cx}
+                  y={cardY + slot.h - 14}
+                  textAnchor="middle"
+                  fill="#5a4a42"
+                  fontSize="9.8"
                 >
-                  {line}
+                  {sourceLine}
                 </text>
-              ))}
+              )}
             </g>
           );
         })}
