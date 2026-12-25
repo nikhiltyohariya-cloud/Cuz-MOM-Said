@@ -97,6 +97,7 @@ test("every topic cue across all 71 chapters has an inbuilt Kore MP3 in manifest
   const fs = await import("node:fs");
   const path = await import("node:path");
   const { ALL_SYLLABUS_CHAPTERS } = await import("../data/syllabus");
+  const { buildBundleIndex } = await import("../../scripts/kore-pack-archive.mjs");
 
   const manifestPath = path.resolve("public/audio/manifest.json");
   assert.ok(fs.existsSync(manifestPath), "Expected public/audio/manifest.json");
@@ -104,6 +105,7 @@ test("every topic cue across all 71 chapters has an inbuilt Kore MP3 in manifest
     totalCuesInSyllabus: number;
     clips: Record<string, { url: string; voice: string; sizeBytes: number }>;
   };
+  const bundleIndex = buildBundleIndex(path.resolve("public/audio/bundles"));
 
   let totalCues = 0;
   const missing: string[] = [];
@@ -118,7 +120,10 @@ test("every topic cue across all 71 chapters has an inbuilt Kore MP3 in manifest
         }
         assert.equal(entry.voice, "Kore");
         const diskPath = path.resolve("public", entry.url.replace(/^\//, ""));
-        if (!fs.existsSync(diskPath) || fs.statSync(diskPath).size < 1000) {
+        const fileName = path.basename(entry.url);
+        const onDisk = fs.existsSync(diskPath) && fs.statSync(diskPath).size >= 1000;
+        const inBundle = (bundleIndex.get(fileName)?.size ?? 0) >= 1000;
+        if (!onDisk && !inBundle) {
           missing.push(`missing-file:${c.id}`);
         }
       }

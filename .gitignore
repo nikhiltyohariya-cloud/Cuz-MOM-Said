@@ -6,3 +6,5 @@ coverage/
 *.log
 .env*
 !.env.example
+public/audio/cues/
+android/app/src/main/assets/public/

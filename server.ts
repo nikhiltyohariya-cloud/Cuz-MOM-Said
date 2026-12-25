@@ -5,6 +5,7 @@ import path from "path";
 import { execFileSync } from "child_process";
 import { fileURLToPath } from "url";
 import { GoogleGenAI, LiveServerMessage, Modality } from "@google/genai";
+import { buildBundleIndex, readBundledEntry } from "./scripts/kore-pack-archive.mjs";
 
 dotenv.config();
 
@@ -13,7 +14,9 @@ const __dirname = path.dirname(__filename);
 
 const PUBLIC_AUDIO_DIR = path.resolve(__dirname, "public/audio");
 const CUES_DIR = path.join(PUBLIC_AUDIO_DIR, "cues");
+const BUNDLES_DIR = path.join(PUBLIC_AUDIO_DIR, "bundles");
 const MANIFEST_PATH = path.join(PUBLIC_AUDIO_DIR, "manifest.json");
+const bundleIndex = buildBundleIndex(BUNDLES_DIR);
 
 const ALLOWED_TTS_MODELS = new Set([
   "gemini-3.8-flash-lite-tts",
@@ -253,7 +256,48 @@ async function startServer() {
 
   app.use(express.json({ limit: "256kb" }));
 
-  // Serve bundled offline audio cleanly in both dev & production
+  // Serve bundled offline audio cleanly in both dev & production (disk first, tar bundle index fallback)
+  app.get("/audio/cues/:fileName", (req, res, next) => {
+    const fileName = path.basename(req.params.fileName || "");
+    if (!fileName.endsWith(".mp3")) {
+      next();
+      return;
+    }
+    const diskPath = path.join(CUES_DIR, fileName);
+    if (fs.existsSync(diskPath)) {
+      res.sendFile(diskPath, { maxAge: "7d" });
+      return;
+    }
+    const entry = bundleIndex.get(fileName);
+    if (!entry) {
+      next();
+      return;
+    }
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Cache-Control", "public, max-age=604800");
+    const range = req.headers.range;
+    if (range) {
+      const m = /^bytes=(\d+)-(\d*)$/.exec(range);
+      if (m) {
+        const start = Number(m[1]);
+        const end = m[2] ? Math.min(entry.size - 1, Number(m[2])) : entry.size - 1;
+        if (start >= entry.size || start > end) {
+          res.status(416).setHeader("Content-Range", `bytes */${entry.size}`).end();
+          return;
+        }
+        const chunk = readBundledEntry(entry, start, end);
+        res.status(206);
+        res.setHeader("Content-Range", `bytes ${start}-${end}/${entry.size}`);
+        res.setHeader("Content-Length", String(chunk.length));
+        res.send(chunk);
+        return;
+      }
+    }
+    res.setHeader("Content-Length", String(entry.size));
+    res.send(readBundledEntry(entry));
+  });
+
   app.use("/audio", express.static(PUBLIC_AUDIO_DIR, { maxAge: "7d" }));
 
   app.get("/api/health", (_req, res) => {
@@ -313,9 +357,18 @@ async function startServer() {
       manifest.clips[cueId] ??
       Object.values(manifest.clips).find((c) => c.text.trim() === text);
     if (existing) {
+      const fileName = path.basename(existing.url);
       const diskPath = path.join(PUBLIC_AUDIO_DIR, existing.url.replace(/^\/audio\//, ""));
+      let fileBuf: Buffer | null = null;
       if (fs.existsSync(diskPath) && fs.statSync(diskPath).size > 500) {
-        const fileBuf = fs.readFileSync(diskPath);
+        fileBuf = fs.readFileSync(diskPath);
+      } else {
+        const entry = bundleIndex.get(fileName);
+        if (entry && entry.size > 500) {
+          fileBuf = readBundledEntry(entry);
+        }
+      }
+      if (fileBuf) {
         res.json({
           bundled: true,
           cueId: existing.cueId,

@@ -3,15 +3,16 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {unpackBundlesToDir} from './scripts/kore-pack-archive.mjs';
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies src/assets into dist/ and unpacks Kore audio tar bundles into
+      // dist/audio/cues/ so the web build and Capacitor APK contain every MP3
+      // without tracking 3,500+ loose binary files in git.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -24,6 +25,15 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const bundlesDir = path.resolve(__dirname, 'public/audio/bundles');
+          const distBundles = path.resolve(distDir, 'audio/bundles');
+          const distCues = path.resolve(distDir, 'audio/cues');
+          if (fs.existsSync(distBundles)) {
+            fs.rmSync(distBundles, {recursive: true, force: true});
+          }
+          if (fs.existsSync(bundlesDir)) {
+            unpackBundlesToDir(bundlesDir, distCues);
           }
         },
       },
