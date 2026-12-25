@@ -56,6 +56,7 @@ jobs:
 
       - name: Check bundled Kore audio files
         run: |
+          ls -lh public/audio/bundles/ || true
           COUNT=$(find dist/audio/cues -maxdepth 1 -name '*.mp3' | wc -l)
           EXPECTED=$(node -e 'const m=JSON.parse(require("fs").readFileSync("dist/audio/manifest.json","utf8")); console.log(m.totalCuesInSyllabus)')
           echo "Bundled Kore MP3 count: $COUNT / $EXPECTED"
