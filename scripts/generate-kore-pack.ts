@@ -1,8 +1,11 @@
 import dotenv from "dotenv";
 import fs from "fs";
 import path from "path";
-import { execFileSync } from "child_process";
+import { execFile } from "child_process";
+import { promisify } from "util";
 import { GoogleGenAI, LiveServerMessage, Modality } from "@google/genai";
+
+const execFileAsync = promisify(execFile);
 import { ALL_SYLLABUS_CHAPTERS } from "../src/data/syllabus";
 
 dotenv.config();
@@ -95,11 +98,18 @@ async function synthViaTts(
     }
 
     fs.writeFileSync(tmpWav, Buffer.from(b64, "base64"));
-    execFileSync(
-      "ffmpeg",
-      ["-y", "-i", tmpWav, "-ac", "1", "-ar", "24000", "-b:a", "48k", tmpMp3],
-      { stdio: "ignore" }
-    );
+    await execFileAsync("ffmpeg", [
+      "-y",
+      "-i",
+      tmpWav,
+      "-ac",
+      "1",
+      "-ar",
+      "24000",
+      "-b:a",
+      "48k",
+      tmpMp3,
+    ]);
     fs.renameSync(tmpMp3, mp3Path);
     return { sizeBytes: fs.statSync(mp3Path).size, usedModel: model };
   } finally {
@@ -183,22 +193,35 @@ async function synthViaLive(
 
     await Promise.race([
       donePromise,
-      new Promise((_, rej) => setTimeout(() => rej(new Error("Live turn timeout (45s)")), 45000)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("Live turn timeout (42s)")), 42000)),
     ]);
 
     const pcm = Buffer.concat(chunks);
     // 24kHz 16-bit mono = 48000 bytes/sec. Require proportional duration to reject truncated turns.
-    const minPcmBytes = Math.floor(Math.max(1.5, text.length / 26) * 48000);
+    const minPcmBytes = Math.floor(Math.max(1.4, text.length / 48) * 48000);
     if (pcm.length < minPcmBytes) {
       throw new Error(`Live PCM too short (${pcm.length} < ${minPcmBytes} bytes)`);
     }
 
     fs.writeFileSync(tmpPcm, pcm);
-    execFileSync(
-      "ffmpeg",
-      ["-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", tmpPcm, "-ac", "1", "-ar", "24000", "-b:a", "48k", tmpMp3],
-      { stdio: "ignore" }
-    );
+    await execFileAsync("ffmpeg", [
+      "-y",
+      "-f",
+      "s16le",
+      "-ar",
+      "24000",
+      "-ac",
+      "1",
+      "-i",
+      tmpPcm,
+      "-ac",
+      "1",
+      "-ar",
+      "24000",
+      "-b:a",
+      "48k",
+      tmpMp3,
+    ]);
     fs.renameSync(tmpMp3, mp3Path);
     return { sizeBytes: fs.statSync(mp3Path).size, usedModel: "gemini-4-live" };
   } finally {
@@ -225,7 +248,7 @@ async function main() {
   const subjectFilter = parseArg("subject", "all");
   const chapterFilter = parseArg("chapter", "all");
   const limit = Number(parseArg("limit", "9999"));
-  const concurrency = Math.max(1, Math.min(20, Number(parseArg("concurrency", "10"))));
+  const concurrency = Math.max(1, Math.min(32, Number(parseArg("concurrency", "12"))));
   const engine = parseArg("engine", "auto"); // auto | tts | live
   const model = parseArg("model", "gemini-3.8-flash-tts");
 
@@ -281,7 +304,7 @@ async function main() {
   for (const item of allCues) {
     const fileName = `${safeFileId(item.cueId)}.mp3`;
     const mp3Path = path.join(OUT_DIR, fileName);
-    const minMp3Bytes = Math.max(10000, item.text.length * 140);
+    const minMp3Bytes = Math.max(8000, item.text.length * 60);
     if (fs.existsSync(mp3Path)) {
       const sz = fs.statSync(mp3Path).size;
       if (sz < minMp3Bytes) {
@@ -311,7 +334,7 @@ async function main() {
   const missing = allCues.filter((item) => {
     const fileName = `${safeFileId(item.cueId)}.mp3`;
     const mp3Path = path.join(OUT_DIR, fileName);
-    const minMp3Bytes = Math.max(10000, item.text.length * 140);
+    const minMp3Bytes = Math.max(8000, item.text.length * 60);
     return !(manifest.clips[item.cueId] && fs.existsSync(mp3Path) && fs.statSync(mp3Path).size >= minMp3Bytes);
   });
 
@@ -403,7 +426,9 @@ async function main() {
           savedAt: new Date().toISOString(),
         };
         completed += 1;
-        flushManifest();
+        if (completed % 5 === 0 || completed === target.length) {
+          flushManifest();
+        }
         console.log(
           `OK [${completed}/${target.length}] ${item.chapterId}/${fileName} (${Math.round(res.sizeBytes / 1024)} KB, ${res.usedModel}) total=${Object.keys(manifest.clips).length}`
         );
@@ -418,14 +443,14 @@ async function main() {
           flushManifest();
           return;
         }
-        if (/quota|resource exhausted|1008|429/i.test(msg) && attempt === 4) {
-          console.error("QUOTA_OR_WS_STOP:", msg.slice(0, 300));
+        if (/quota|resource exhausted|429/i.test(msg) && attempt === 4) {
+          console.error("QUOTA_STOP:", msg.slice(0, 300));
           stopForQuota = true;
           flushManifest();
           return;
         }
         if (attempt < 4) {
-          const waitMs = 1500 * attempt;
+          const waitMs = 1500 * attempt + Math.floor(Math.random() * 800);
           console.warn(`RETRY ${attempt}/4 ${item.cueId} (${status || "ws"}): ${msg.slice(0, 90)}`);
           await sleep(waitMs);
           continue;

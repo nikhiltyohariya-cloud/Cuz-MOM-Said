@@ -6,7 +6,7 @@ export type PlaybackSpeed = 0.75 | 1 | 1.25 | 1.5;
 
 export type VoiceMode = "kore";
 
-export type StageViewMode = "video" | "interactive";
+export type StageViewMode = "reel3d" | "video" | "interactive";
 
 export type AudioTierStatus = "bundled" | "cached" | "online" | "timed";
 

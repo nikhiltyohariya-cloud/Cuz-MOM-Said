@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { ALL_SYLLABUS_CHAPTERS } from "../../data/syllabus";
 import { computeAllExamCountdowns, getTodayIstIso } from "../../utils/commandDates";
 import { computeLevelFromXp } from "../../utils/commandXp";
+
+const TOTAL_OFFLINE_CLIPS = ALL_SYLLABUS_CHAPTERS.reduce(
+  (sum, ch) => sum + ch.topics.reduce((ts, t) => ts + t.narrationCues.length, 0),
+  0
+);
 
 interface OpeningPageProps {
   xp: number;
@@ -87,7 +93,7 @@ export const OpeningPage: React.FC<OpeningPageProps> = ({
           </h1>
 
           <p className="max-w-lg text-sm leading-relaxed text-[#E5E7EB] sm:text-base">
-            All 71 NCERT chapters, circular mind maps, SM-2 flashcards, interactive board labs, and 655 offline Kore explainers.
+            All 71 NCERT chapters, circular mind maps, SM-2 flashcards, interactive board labs, and {TOTAL_OFFLINE_CLIPS.toLocaleString()} offline Kore explainers.
           </p>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-white/[0.14] pt-4 font-mono-data text-xs text-[#E5E7EB]">
@@ -95,7 +101,7 @@ export const OpeningPage: React.FC<OpeningPageProps> = ({
               <strong className="text-[#D4AF37]">{masteredCount}/71</strong> Chapters
             </span>
             <span>
-              <strong className="text-[#D4AF37]">655</strong> Offline Audio Clips
+              <strong className="text-[#D4AF37]">{TOTAL_OFFLINE_CLIPS.toLocaleString()}</strong> Offline Audio Clips
             </span>
             {hasProgress && (
               <span>

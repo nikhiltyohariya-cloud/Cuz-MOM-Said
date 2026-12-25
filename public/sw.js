@@ -1,4 +1,4 @@
-const CACHE_NAME = "boards2027-kore-offline-v4";
+const CACHE_NAME = "boards2027-kore-offline-v5";
 
 const CORE_SHELL_URLS = [
   "/",
@@ -132,7 +132,7 @@ self.addEventListener("fetch", (event) => {
   // Never intercept API endpoints
   if (url.pathname.startsWith("/api/")) return;
 
-  // Cache-first with Range support for inbuilt 655 Kore offline audio clips
+  // Cache-first with Range support for inbuilt Kore offline audio clips
   if (url.pathname.startsWith("/audio/cues/")) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {

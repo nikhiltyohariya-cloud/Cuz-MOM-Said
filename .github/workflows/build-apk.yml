@@ -57,8 +57,9 @@ jobs:
       - name: Check bundled Kore audio files
         run: |
           COUNT=$(find dist/audio/cues -maxdepth 1 -name '*.mp3' | wc -l)
-          echo "Bundled Kore MP3 count: $COUNT"
-          test "$COUNT" -eq 655
+          EXPECTED=$(node -e 'const m=JSON.parse(require("fs").readFileSync("dist/audio/manifest.json","utf8")); console.log(m.totalCuesInSyllabus)')
+          echo "Bundled Kore MP3 count: $COUNT / $EXPECTED"
+          test "$COUNT" -eq "$EXPECTED" && test "$COUNT" -ge 1765
 
       - name: Sync Capacitor Android project
         run: npx cap sync android

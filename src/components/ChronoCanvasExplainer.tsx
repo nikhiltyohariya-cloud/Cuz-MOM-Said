@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ChevronDown, Film, FileJson, ListChecks, MonitorPlay, MousePointerClick } from "lucide-react";
+import { Box, CheckCircle2, ChevronDown, Film, FileJson, ListChecks, MonitorPlay, MousePointerClick } from "lucide-react";
 import { ALL_SYLLABUS_CHAPTERS } from "../data/syllabus";
 import { useNarrationPlayer } from "../hooks/useNarrationPlayer";
 import type {
@@ -37,6 +37,7 @@ import { VideoStageProvider } from "./SceneStageFrame";
 import { TopNavBar } from "./TopNavBar";
 import { VideoExportModal } from "./VideoExportModal";
 import { VideoStageOverlay } from "./VideoStageOverlay";
+import { VoxelDioramaStage } from "./explainer/VoxelDioramaStage";
 import { CustomOrBlueprintScene } from "./scenes/CustomOrBlueprintScene";
 import { SceneEnglish } from "./scenes/SceneEnglish";
 import { SceneGeography } from "./scenes/SceneGeography";
@@ -120,7 +121,7 @@ export function ChronoCanvasExplainer({
     loadCustomChapterOverrides()
   );
 
-  const [stageMode, setStageMode] = useState<StageViewMode>("video");
+  const [stageMode, setStageMode] = useState<StageViewMode>("reel3d");
   const [showCaptions, setShowCaptions] = useState(true);
   const [autoZoom, setAutoZoom] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -320,7 +321,7 @@ export function ChronoCanvasExplainer({
     cues: activeTopic?.narrationCues ?? [],
     speed: progress.playbackSpeed,
     ttsModelId: progress.ttsModelId,
-    autoAdvanceTopic: stageMode === "video",
+    autoAdvanceTopic: stageMode === "video" || stageMode === "reel3d",
     onRequestNextTopic: handleRequestNextTopic,
     onTopicFinished: handleMarkTopicCompleted,
     onManifestUpdated: (manifest) => {
@@ -356,7 +357,11 @@ export function ChronoCanvasExplainer({
   }, [activeTopic, syncedHotspotId]);
 
   const cameraFocus = useMemo(
-    () => computeCameraFocusTransform(spotlightHotspot, stageMode === "video" && autoZoom),
+    () =>
+      computeCameraFocusTransform(
+        spotlightHotspot,
+        (stageMode === "video" || stageMode === "reel3d") && autoZoom
+      ),
     [spotlightHotspot, stageMode, autoZoom]
   );
 
@@ -376,7 +381,10 @@ export function ChronoCanvasExplainer({
   const handlePrevTopic = useCallback(() => {
     if (activeTopicIndex > 0) {
       const prevTopic = activeChapter.topics[activeTopicIndex - 1];
-      player.prepareTopicTransition(0, player.isPlaying && stageMode === "video");
+      player.prepareTopicTransition(
+        0,
+        player.isPlaying && (stageMode === "video" || stageMode === "reel3d")
+      );
       handleSelectTopic(prevTopic.id);
     }
   }, [activeChapter.topics, activeTopicIndex, handleSelectTopic, player, stageMode]);
@@ -384,7 +392,10 @@ export function ChronoCanvasExplainer({
   const handleNextTopic = useCallback(() => {
     if (activeTopicIndex < activeChapter.topics.length - 1) {
       const nextTopic = activeChapter.topics[activeTopicIndex + 1];
-      player.prepareTopicTransition(0, player.isPlaying && stageMode === "video");
+      player.prepareTopicTransition(
+        0,
+        player.isPlaying && (stageMode === "video" || stageMode === "reel3d")
+      );
       handleSelectTopic(nextTopic.id);
     }
   }, [activeChapter.topics, activeTopicIndex, handleSelectTopic, player, stageMode]);
@@ -702,22 +713,35 @@ export function ChronoCanvasExplainer({
             >
               <button
                 type="button"
+                onClick={() => setStageMode("reel3d")}
+                aria-pressed={stageMode === "reel3d"}
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  stageMode === "reel3d"
+                    ? "bg-[#2c221e] text-[#faf6ed]"
+                    : "text-[#5a4a42] hover:text-[#2c221e]"
+                }`}
+              >
+                <Box className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>3D Reel</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setStageMode("video")}
                 aria-pressed={stageMode === "video"}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   stageMode === "video"
                     ? "bg-[#b55239] text-[#faf6ed]"
                     : "text-[#5a4a42] hover:text-[#2c221e]"
                 }`}
               >
                 <MonitorPlay className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Video</span>
+                <span>2D Video</span>
               </button>
               <button
                 type="button"
                 onClick={() => setStageMode("interactive")}
                 aria-pressed={stageMode === "interactive"}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   stageMode === "interactive"
                     ? "bg-[#2c221e] text-[#faf6ed]"
                     : "text-[#5a4a42] hover:text-[#2c221e]"
@@ -749,37 +773,33 @@ export function ChronoCanvasExplainer({
         </div>
       )}
 
-      {/* Main 2D Explainer Stage */}
+      {/* Main 3D / 2D Explainer Stage */}
       <div className="relative flex flex-1 min-h-0 flex-col overflow-y-auto md:overflow-hidden bg-[#f5efe2]">
-        <div className="relative h-[240px] sm:h-[310px] md:h-full w-full shrink-0 md:flex-1 md:min-h-0">
-          <BackdropCanvas />
-
-          <VideoStageProvider
-            value={{
-              stageMode,
-              cameraFocus,
-              spotlightHotspot,
-            }}
-          >
+        <div className="relative h-[260px] sm:h-[330px] md:h-full w-full shrink-0 md:flex-1 md:min-h-0">
+          {stageMode === "reel3d" && activeTopic ? (
             <div className="relative z-10 h-full w-full">
-              {renderScene()}
+              <VoxelDioramaStage
+                chapter={activeChapter}
+                topic={activeTopic}
+                activeHotspotId={activeHotspotId}
+                syncedHotspotId={syncedHotspotId}
+                currentCue={player.currentCue}
+                currentCueIndex={player.currentCueIndex}
+                cueElapsedSeconds={player.cueElapsedSeconds}
+                cueDurationSeconds={
+                  (player.currentCue && player.cueDurations[player.currentCue.id]) || 7
+                }
+                isPlaying={player.isPlaying}
+                isLoadingAudio={player.isLoadingAudio}
+                showCaptions={showCaptions}
+                autoZoom={autoZoom}
+                audioTierStatus={player.audioTierStatus}
+                onTogglePlay={player.togglePlay}
+                onSelectHotspot={handleSelectHotspot}
+              />
 
-              {stageMode === "video" && activeTopic && (
-                <VideoStageOverlay
-                  topic={activeTopic}
-                  totalTopics={activeChapter.topics.length}
-                  currentCue={player.currentCue}
-                  currentCueIndex={player.currentCueIndex}
-                  isPlaying={player.isPlaying}
-                  isLoadingAudio={player.isLoadingAudio}
-                  showCaptions={showCaptions}
-                  audioTierStatus={player.audioTierStatus}
-                  onTogglePlay={player.togglePlay}
-                />
-              )}
-
-              {stageMode === "interactive" && activeHotspot && (
-                <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 hidden md:flex justify-end sm:inset-x-5 sm:bottom-4">
+              {activeHotspot && activeHotspotId && (
+                <div className="pointer-events-none absolute inset-x-3 bottom-14 z-20 hidden md:flex justify-end sm:inset-x-5">
                   <div className="pointer-events-auto">
                     <HotspotPopup
                       hotspot={activeHotspot}
@@ -792,13 +812,63 @@ export function ChronoCanvasExplainer({
               {toastMsg && (
                 <div
                   role="status"
-                  className="pointer-events-none absolute right-4 top-3 z-30 rounded-md border border-[#2e6f40]/40 bg-[#e6efe8] px-3 py-1.5 text-xs font-semibold text-[#2e6f40] shadow-md"
+                  className="pointer-events-none absolute right-4 top-12 z-30 rounded-md border border-[#2e6f40]/40 bg-[#e6efe8] px-3 py-1.5 text-xs font-semibold text-[#2e6f40] shadow-md"
                 >
                   {toastMsg}
                 </div>
               )}
             </div>
-          </VideoStageProvider>
+          ) : (
+            <>
+              <BackdropCanvas />
+
+              <VideoStageProvider
+                value={{
+                  stageMode,
+                  cameraFocus,
+                  spotlightHotspot,
+                }}
+              >
+                <div className="relative z-10 h-full w-full">
+                  {renderScene()}
+
+                  {stageMode === "video" && activeTopic && (
+                    <VideoStageOverlay
+                      topic={activeTopic}
+                      totalTopics={activeChapter.topics.length}
+                      currentCue={player.currentCue}
+                      currentCueIndex={player.currentCueIndex}
+                      isPlaying={player.isPlaying}
+                      isLoadingAudio={player.isLoadingAudio}
+                      showCaptions={showCaptions}
+                      audioTierStatus={player.audioTierStatus}
+                      onTogglePlay={player.togglePlay}
+                    />
+                  )}
+
+                  {stageMode === "interactive" && activeHotspot && (
+                    <div className="pointer-events-none absolute inset-x-3 bottom-3 z-20 hidden md:flex justify-end sm:inset-x-5 sm:bottom-4">
+                      <div className="pointer-events-auto">
+                        <HotspotPopup
+                          hotspot={activeHotspot}
+                          onClose={() => setActiveHotspotId(null)}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {toastMsg && (
+                    <div
+                      role="status"
+                      className="pointer-events-none absolute right-4 top-3 z-30 rounded-md border border-[#2e6f40]/40 bg-[#e6efe8] px-3 py-1.5 text-xs font-semibold text-[#2e6f40] shadow-md"
+                    >
+                      {toastMsg}
+                    </div>
+                  )}
+                </div>
+              </VideoStageProvider>
+            </>
+          )}
         </div>
 
         {/* Mobile Readable Concept Cards Below 2D Diagram */}

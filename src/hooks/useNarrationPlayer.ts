@@ -350,7 +350,7 @@ export function useNarrationPlayer({
         void playCueAtIndex(nextIdx);
       };
 
-      // Inbuilt Kore offline-first waterfall: Bundled 655 MP3s -> IndexedDB -> /api/tts -> Silent Timed Captions
+      // Inbuilt Kore offline-first waterfall: Bundled MP3s -> IndexedDB -> /api/tts -> Silent Timed Captions
       setIsLoadingAudio(true);
       try {
         const resolved = await resolveKoreAudioUri(cue.hinglishText, {
@@ -408,7 +408,7 @@ export function useNarrationPlayer({
         setIsLoadingAudio(false);
         if (err instanceof TtsRateLimitError) {
           setAudioNotice(
-            "Custom clip outside inbuilt 655 Kore pack & daily quota reached — advancing timed captions."
+            "Custom clip outside inbuilt Kore pack & daily quota reached — advancing timed captions."
           );
         } else {
           setAudioNotice(

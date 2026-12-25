@@ -105,7 +105,11 @@ export function OfflineAudioModal({
 
   const bundledList = bundledManifest ? Object.values(bundledManifest.clips) : [];
   const bundledCount = bundledList.length;
-  const totalSyllabusCues = bundledManifest?.totalCuesInSyllabus ?? 655;
+  const computedTotalCues = ALL_SYLLABUS_CHAPTERS.reduce(
+    (s, ch) => s + ch.topics.reduce((ts, t) => ts + t.narrationCues.length, 0),
+    0
+  );
+  const totalSyllabusCues = bundledManifest?.totalCuesInSyllabus ?? computedTotalCues;
   const bundledBytes = bundledList.reduce((s, c) => s + (c.sizeBytes || 0), 0);
   const cachedBytes = cachedClips.reduce((s, c) => s + Math.round((c.base64.length * 3) / 4), 0);
 
@@ -565,7 +569,7 @@ export function OfflineAudioModal({
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-[#2c221e]/15 bg-[#f5efe2] px-5 py-3 text-[11px] text-[#5a4a42]">
           <span>
-            Offline Pack: Inbuilt Kore 655 MP3s → IndexedDB (Zero Device Voice)
+            Offline Pack: Inbuilt Kore {bundledCount || totalSyllabusCues} MP3s → IndexedDB (Zero Device Voice)
           </span>
           <button
             type="button"

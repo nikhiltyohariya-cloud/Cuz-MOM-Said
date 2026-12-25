@@ -3,6 +3,7 @@ import {
   ALL_CHAPTER_MIND_MAPS,
   BUILTIN_FLASHCARDS,
 } from "./data/commandData";
+import { buildDailyPyqSchedule } from "./data/pyqScheduleData";
 import type {
   AchievementUnlockLog,
   BoardLabProgress,
@@ -11,6 +12,8 @@ import type {
   CommandProgressStats,
   CommandSettings,
   CommandTabId,
+  DailyPyqPdfRecord,
+  DailyPyqScoreLog,
   FlashcardSrsState,
   FocusSessionLog,
   TopicJsonSchema,
@@ -23,10 +26,14 @@ import {
   clearCustomTopicsFromDb,
   clearDailyPyqPdfsFromDb,
   deleteCustomTopicFromDb,
+  deleteDailyPyqPdfFromDb,
   deleteVaultPdfFromDb,
   listCustomTopicsFromDb,
+  listDailyPyqPdfsFromDb,
   listVaultPdfsFromDb,
   saveCustomTopicToDb,
+  saveDailyPyqPdfToDb,
+  saveManyDailyPyqPdfsToDb,
   saveVaultPdfToDb,
 } from "./utils/commandVaultDb";
 import { evaluateNewUnlocks } from "./utils/commandXp";
@@ -41,6 +48,7 @@ import { ChronoCanvasExplainer } from "./components/ChronoCanvasExplainer";
 import { MindMapView } from "./components/command/MindMapView";
 import { FlashcardsView } from "./components/command/FlashcardsView";
 import { BoardLabView } from "./components/command/BoardLabView";
+import { PyqSolverView } from "./components/command/PyqSolverView";
 import { VaultView } from "./components/command/VaultView";
 
 function downloadJsonFile(filename: string, jsonContent: string): void {
@@ -82,11 +90,16 @@ export default function App() {
   const [boardLabProgress, setBoardLabProgress] = useState<BoardLabProgress>(() =>
     commandStorage.loadBoardLabProgress()
   );
+  const [dailyPyqScores, setDailyPyqScores] = useState<DailyPyqScoreLog[]>(() =>
+    commandStorage.loadDailyPyqScores()
+  );
 
   // IndexedDB hydrated stores + inbuilt offline Kore manifest
   const [customTopics, setCustomTopics] = useState<TopicJsonSchema[]>([]);
   const [vaultPdfs, setVaultPdfs] = useState<VaultPdfRecord[]>([]);
+  const [dailyPyqPdfs, setDailyPyqPdfs] = useState<DailyPyqPdfRecord[]>([]);
   const [bundledManifest, setBundledManifest] = useState<BundledAudioManifest | null>(null);
+  const pyqScheduleDays = useMemo(() => buildDailyPyqSchedule(), []);
 
   // Live Global Focus Timer state
   const [timerModalOpen, setTimerModalOpen] = useState(false);
@@ -121,6 +134,7 @@ export default function App() {
   useEffect(() => commandStorage.saveXp(xp), [xp]);
   useEffect(() => commandStorage.saveUnlockHistory(unlockHistory), [unlockHistory]);
   useEffect(() => commandStorage.saveBoardLabProgress(boardLabProgress), [boardLabProgress]);
+  useEffect(() => commandStorage.saveDailyPyqScores(dailyPyqScores), [dailyPyqScores]);
 
   const refreshBundledManifest = useCallback(async () => {
     const manifest = await loadBundledAudioManifest();
@@ -131,15 +145,17 @@ export default function App() {
   useEffect(() => {
     let active = true;
     (async () => {
-      const [dbTopics, dbPdfs, manifest] = await Promise.all([
+      const [dbTopics, dbPdfs, dbPyqPdfs, manifest] = await Promise.all([
         listCustomTopicsFromDb(),
         listVaultPdfsFromDb(),
+        listDailyPyqPdfsFromDb(),
         loadBundledAudioManifest(),
       ]);
       if (!active) return;
 
       setCustomTopics(dbTopics);
       setVaultPdfs(dbPdfs);
+      setDailyPyqPdfs(dbPyqPdfs);
       if (manifest) setBundledManifest(manifest);
     })();
     return () => {
@@ -183,13 +199,13 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [timerRunning, timerDurationMinutes, timerSubject, timerMode, recordFocusSession]);
 
-  // Global keyboard shortcuts: 1-5 switch top bar tabs
+  // Global keyboard shortcuts: 1-6 switch top bar tabs
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (["1", "2", "3", "4", "5"].includes(e.key)) {
+      if (["1", "2", "3", "4", "5", "6"].includes(e.key)) {
         const tab = COMMAND_TABS[Number(e.key) - 1];
         if (tab) setActiveTab(tab.id);
       }
@@ -204,7 +220,7 @@ export default function App() {
       chaptersMastered: masteredChapterIds.length,
       explainersWatched: watchedTopicIds.length,
       cardsReviewed: Object.keys(flashcardSrs).length,
-      pyqSolved: 0,
+      pyqSolved: dailyPyqScores.length,
       plannerTasksDone: 0,
       focusMinutes,
       vaultPdfsStored: vaultPdfs.length,
@@ -215,6 +231,7 @@ export default function App() {
     masteredChapterIds.length,
     watchedTopicIds.length,
     flashcardSrs,
+    dailyPyqScores.length,
     focusSessions,
     vaultPdfs.length,
     customTopics.length,
@@ -315,6 +332,48 @@ export default function App() {
     [showToast]
   );
 
+  const handleSavePyqScore = useCallback(
+    (log: DailyPyqScoreLog) => {
+      setDailyPyqScores((prev) => [
+        log,
+        ...prev.filter(
+          (item) => !(item.slotDate && log.slotDate && item.slotDate === log.slotDate && item.subjectId === log.subjectId)
+        ),
+      ]);
+      setXp((x) => x + 50);
+      showToast(`Logged PYQ score: ${log.marksObtained}/${log.maxMarks} (${log.percentage}%) +50 XP`);
+    },
+    [showToast]
+  );
+
+  const handleAttachPyqPdf = useCallback(
+    async (record: DailyPyqPdfRecord) => {
+      await saveDailyPyqPdfToDb(record);
+      setDailyPyqPdfs((prev) => [record, ...prev.filter((p) => p.slotKey !== record.slotKey)]);
+      showToast(`Attached PYQ PDF: ${record.fileName}`);
+    },
+    [showToast]
+  );
+
+  const handleBulkAttachPyqPdfs = useCallback(
+    async (records: DailyPyqPdfRecord[]) => {
+      await saveManyDailyPyqPdfsToDb(records);
+      const keys = new Set(records.map((r) => r.slotKey));
+      setDailyPyqPdfs((prev) => [...records, ...prev.filter((p) => !keys.has(p.slotKey))]);
+      showToast(`Auto-matched & saved ${records.length} PYQ PDFs offline.`);
+    },
+    [showToast]
+  );
+
+  const handleDeletePyqPdf = useCallback(
+    async (slotKey: string) => {
+      await deleteDailyPyqPdfFromDb(slotKey);
+      setDailyPyqPdfs((prev) => prev.filter((p) => p.slotKey !== slotKey));
+      showToast("Removed attached PYQ PDF.");
+    },
+    [showToast]
+  );
+
   const handleExportBackup = useCallback(() => {
     const payload: CommandBackupPayload = {
       app: "Cuz MOM Said",
@@ -331,12 +390,14 @@ export default function App() {
       settings,
       customTopics,
       boardLabProgress,
+      dailyPyqScores,
     };
     downloadJsonFile("cuz-mom-said-boards-2027-backup.json", JSON.stringify(payload, null, 2));
     showToast("Exported backup JSON.");
   }, [
     boardLabProgress,
     customTopics,
+    dailyPyqScores,
     flashcardSrs,
     focusSessions,
     masteredChapterIds,
@@ -363,6 +424,7 @@ export default function App() {
       setUnlockHistory(p.unlockHistory);
       setSettings(p.settings);
       if (p.boardLabProgress) setBoardLabProgress(p.boardLabProgress);
+      if (p.dailyPyqScores) setDailyPyqScores(p.dailyPyqScores);
       if (p.customTopics.length > 0) {
         for (const t of p.customTopics) await saveCustomTopicToDb(t);
         setCustomTopics(p.customTopics);
@@ -379,6 +441,8 @@ export default function App() {
     setWatchedTopicIds([]);
     setFlashcardSrs({});
     setFocusSessions([]);
+    setDailyPyqScores([]);
+    setDailyPyqPdfs([]);
     setXp(0);
     setUnlockHistory([]);
     setBoardLabProgress({ mapsSolved: [], picturesSolved: [], grammarSolved: [] });
@@ -441,6 +505,25 @@ export default function App() {
               onSolveMapPin={handleSolveBoardMapPin}
               onSolvePicture={handleSolveBoardPicture}
               onSolveGrammar={handleSolveBoardGrammar}
+            />
+          )}
+
+          {activeTab === "pyq" && (
+            <PyqSolverView
+              scheduleDays={pyqScheduleDays}
+              scoreLogs={dailyPyqScores}
+              attachedPdfs={dailyPyqPdfs}
+              targetPercent={settings.pyqTargetPercent ?? 95}
+              onUpdateTargetPercent={(pct) =>
+                setSettings((prev) => ({ ...prev, pyqTargetPercent: pct }))
+              }
+              onSaveScoreLog={handleSavePyqScore}
+              onAttachPdf={handleAttachPyqPdf}
+              onBulkAttachPdfs={handleBulkAttachPyqPdfs}
+              onDeletePdf={handleDeletePyqPdf}
+              onLogTimerSession={(minutes, subjectId) =>
+                recordFocusSession(minutes, subjectId, "mock")
+              }
             />
           )}
 

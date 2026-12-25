@@ -139,7 +139,11 @@ export const VaultView: React.FC<VaultViewProps> = ({
 
   const totalPdfBytes = pdfs.reduce((sum, p) => sum + p.sizeBytes, 0);
   const bundledList = bundledManifest ? Object.values(bundledManifest.clips) : [];
-  const totalSyllabusCues = bundledManifest?.totalCuesInSyllabus ?? 655;
+  const computedTotalCues = ALL_SYLLABUS_CHAPTERS.reduce(
+    (s, ch) => s + ch.topics.reduce((ts, t) => ts + t.narrationCues.length, 0),
+    0
+  );
+  const totalSyllabusCues = bundledManifest?.totalCuesInSyllabus ?? computedTotalCues;
   const totalBundledBytes = bundledList.reduce((sum, c) => sum + (c.sizeBytes || 0), 0);
 
   const toggleClipPreview = (cueId: string, url: string) => {
@@ -195,7 +199,10 @@ export const VaultView: React.FC<VaultViewProps> = ({
       )
     );
     if (missing.length === 0) {
-      setPackNotice({ tone: "ok", text: "All 655 Kore Hinglish clips are already downloaded offline!" });
+      setPackNotice({
+        tone: "ok",
+        text: `All ${totalSyllabusCues} Kore Hinglish clips are already downloaded offline!`,
+      });
       return;
     }
 

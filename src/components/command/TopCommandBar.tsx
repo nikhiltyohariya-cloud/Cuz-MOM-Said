@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   Archive,
+  ClipboardCheck,
   GitBranch,
   Layers,
   MapPin,
@@ -24,7 +25,8 @@ export const COMMAND_TABS: TabDef[] = [
   { id: "mindmaps", label: "Maps", shortcut: "2", icon: GitBranch },
   { id: "flashcards", label: "Cards", shortcut: "3", icon: Layers },
   { id: "boardlab", label: "Board Lab", shortcut: "4", icon: MapPin },
-  { id: "vault", label: "Vault", shortcut: "5", icon: Archive },
+  { id: "pyq", label: "PYQ Solver", shortcut: "5", icon: ClipboardCheck },
+  { id: "vault", label: "Vault", shortcut: "6", icon: Archive },
 ];
 
 interface TopCommandBarProps {

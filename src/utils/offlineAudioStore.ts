@@ -1,3 +1,4 @@
+import { Capacitor } from "@capacitor/core";
 import { buildAudioCacheKey, type OfflineAudioClipRecord } from "./audioPackUtils";
 import type { TtsModelId } from "../types/history";
 
@@ -165,21 +166,28 @@ export async function clearAllCachedAudioClips(): Promise<void> {
 }
 
 export async function loadBundledAudioManifest(): Promise<BundledAudioManifest | null> {
-  // Prefer live server manifest so newly downloaded clips appear immediately,
-  // and fall back to static /audio/manifest.json for offline / static hosting.
-  try {
-    const res = await fetch("/api/audio-pack/manifest", { cache: "no-store" });
-    if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
-      return (await res.json()) as BundledAudioManifest;
+  // Inside native Android APK (Capacitor), go straight to the bundled assets manifest.
+  if (!Capacitor.isNativePlatform()) {
+    try {
+      const res = await fetch("/api/audio-pack/manifest", { cache: "no-store" });
+      if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
+        return (await res.json()) as BundledAudioManifest;
+      }
+    } catch {
+      // fall through to static manifest
     }
-  } catch {
-    // fall through to static manifest
   }
 
   try {
     const res = await fetch("/audio/manifest.json");
-    if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
-      return (await res.json()) as BundledAudioManifest;
+    if (res.ok) {
+      const ct = res.headers.get("content-type") || "";
+      if (!ct || ct.includes("json") || ct.includes("octet-stream") || ct.includes("text/plain")) {
+        const parsed = (await res.json()) as BundledAudioManifest;
+        if (parsed && typeof parsed === "object" && parsed.clips && typeof parsed.clips === "object") {
+          return parsed;
+        }
+      }
     }
   } catch {
     // offline or absent
@@ -225,7 +233,7 @@ export async function fetchUrlAsDataUri(url: string): Promise<string | null> {
   }
 }
 
-export const OFFLINE_CACHE_NAME = "boards2027-kore-offline-v4";
+export const OFFLINE_CACHE_NAME = "boards2027-kore-offline-v5";
 
 export async function pinBundledAudioForOffline(
   manifest: BundledAudioManifest,

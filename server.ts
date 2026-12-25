@@ -69,7 +69,7 @@ interface ManifestFile {
   clips: Record<string, ManifestClip>;
 }
 
-const DEFAULT_TOTAL_CUES = 655;
+const DEFAULT_TOTAL_CUES = 1765;
 
 function hashText(text: string): string {
   let h = 2166136261;

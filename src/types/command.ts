@@ -5,6 +5,7 @@ export type CommandTabId =
   | "mindmaps"
   | "flashcards"
   | "boardlab"
+  | "pyq"
   | "vault";
 
 export type KoreModelChoice =

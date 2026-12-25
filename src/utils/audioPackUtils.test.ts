@@ -92,3 +92,39 @@ test("computeKnockoutMetrics matches CBSE Physical Education fixture formulas", 
   assert.equal(eight.totalMatches, 7);
   assert.equal(eight.numRounds, 3);
 });
+
+test("every topic cue across all 71 chapters has an inbuilt Kore MP3 in manifest.json", async () => {
+  const fs = await import("node:fs");
+  const path = await import("node:path");
+  const { ALL_SYLLABUS_CHAPTERS } = await import("../data/syllabus");
+
+  const manifestPath = path.resolve("public/audio/manifest.json");
+  assert.ok(fs.existsSync(manifestPath), "Expected public/audio/manifest.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+    totalCuesInSyllabus: number;
+    clips: Record<string, { url: string; voice: string; sizeBytes: number }>;
+  };
+
+  let totalCues = 0;
+  const missing: string[] = [];
+  for (const ch of ALL_SYLLABUS_CHAPTERS) {
+    for (const t of ch.topics) {
+      for (const c of t.narrationCues) {
+        totalCues += 1;
+        const entry = manifest.clips[c.id];
+        if (!entry) {
+          missing.push(`${ch.id}/${t.id}/${c.id}`);
+          continue;
+        }
+        assert.equal(entry.voice, "Kore");
+        const diskPath = path.resolve("public", entry.url.replace(/^\//, ""));
+        if (!fs.existsSync(diskPath) || fs.statSync(diskPath).size < 1000) {
+          missing.push(`missing-file:${c.id}`);
+        }
+      }
+    }
+  }
+
+  assert.equal(missing.length, 0, `Missing inbuilt Kore MP3s (${missing.length}): ${missing.slice(0, 5).join(", ")}`);
+  assert.equal(manifest.totalCuesInSyllabus, totalCues);
+});

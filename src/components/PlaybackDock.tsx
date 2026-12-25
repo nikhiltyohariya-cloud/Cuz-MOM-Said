@@ -84,7 +84,7 @@ export function PlaybackDock({
   onToggleFullscreen,
 }: PlaybackDockProps) {
   const hasTopics = topics.length > 0;
-  const isVideo = stageMode === "video";
+  const isVideo = stageMode === "video" || stageMode === "reel3d";
   const totalDuration = Math.max(1, chapterTimeline.totalDuration);
   const tierLabel = getAudioTierBadgeLabel(audioTierStatus);
 
